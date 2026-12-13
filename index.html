@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -190,6 +191,12 @@
     background: #FFFDF7;
   }
   .memo-saved { font-size: 11.5px; color: var(--emerald); font-weight: 700; }
+
+
+  .cal-cell.pending { background: #F8FAFC; border: 1.5px dashed #CBD5E1; color: #94A3B8; cursor: default; }
+  .cal-cell.pending:hover { border-color: #CBD5E1; background: #F8FAFC; }
+  .cal-done-date { font-size: 9.5px; font-weight: 800; color: #B45309; background: #FEF3C7; padding: 1px 5px; border-radius: 6px; width: fit-content; margin-top: 2px; }
+  .cal-solved-cnt { font-size: 10px; font-weight: 800; color: #2563EB; background: #DBEAFE; padding: 1px 5px; border-radius: 6px; }
 
   .cal-cell.before-start { background: #F8FAFC; border-color: #E2E8F0; opacity: 0.45; cursor: default; }
   .cal-cell.before-start:hover { border-color: #E2E8F0; background: #F8FAFC; }
@@ -611,46 +618,91 @@ const SCHEDULE = {
   '2027-01-10': { label: '🎯 1/10 もし本番！', decks: ['p8'], isExam: true }
 };
 
-function getScheduleForDate(dateKey) {
-  if (dateKey < START_DATE_KEY) return null;
-  if (SCHEDULE[dateKey]) return SCHEDULE[dateKey];
-  const d = new Date(dateKey + 'T00:00:00');
-  const dow = d.getDay(); // 0=日,1=月...6=土
-  const byDow = [
-    { label: '🎤 めんせつ＋4コマ', decks: ['ox_manner', 'qa_moral', 'koma'] },
-    { label: 'かず＋図形', decks: ['p2', 'p3'] },
-    { label: 'お話のきおく①', decks: ['p5_0'] },
-    { label: 'すいり・きまり', decks: ['p4'] },
-    { label: 'テストさほう＋かず', decks: ['p1', 'p2'] },
-    { label: 'しじゲーム', decks: ['shiji_h', 'shiji_s'] },
-    { label: '✂️ こうさくワーク', decks: ['seisaku_1'] }
-  ];
-  return byDow[dow];
+function getEffectiveSchedule() {
+  const custom = getStore('ojuken_shifted_schedule', null);
+  return custom ? custom : SCHEDULE;
 }
 
-// === カレンダー描画（月曜始まり・12/14開始） ===
+function getScheduleForDate(dateKey) {
+  if (dateKey < START_DATE_KEY) return null;
+  const eff = getEffectiveSchedule();
+  if (eff[dateKey]) return eff[dateKey];
+  return { pending: true, label: 'じゅんびちゅう' };
+}
+
+// 先取り完了があれば、未完了の先の予定を自動で前倒しする（1日1回自動チェック＋手動実行）
+function autoShiftScheduleIfAhead() {
+  const eff = JSON.parse(JSON.stringify(getEffectiveSchedule()));
+  const scores = getStore('ojuken_scores', {});
+  const keys = Object.keys(eff).sort();
+  // 今日以降の未完了日（空き枠）と、さらに先の未完了課題を確認
+  // 「先取りで完了した日」がある場合、その先の未完了課題を前の未完了枠に詰めない（完了日は維持しつつ、今日以降の未完了を前へ詰める）
+  let shifted = false;
+  const futureKeys = keys.filter(k => k >= todayKey && !eff[k].isExam);
+  const undoneTasks = futureKeys.filter(k => !scores[k]).map(k => ({ key: k, task: eff[k] }));
+  const doneAhead = futureKeys.some(k => k > todayKey && scores[k]);
+  if (doneAhead && undoneTasks.length > 0) {
+    // 今日以降の「まだ終わっていない日付枠」を先頭から埋める（先取りで済んだ日の後ろを前倒し）
+    const openSlots = futureKeys.filter(k => !scores[k]);
+    // すでに先取りされた日が間にある場合、後ろの未完了を前の空き枠へ詰めるのは openSlots のまま同じなので、
+    // 「先取り完了した課題」を今日に紐付け、先の空きを詰める場合は「今日より後の完了済み日の位置」を後ろへ逃がして未完了を前へ詰める
+    const allFutureTasks = futureKeys.filter(k => !scores[k]).map(k => eff[k]);
+    // 未完了タスクを今日から順番に詰める（ただし既にスコアがある日付はステータス維持のためスキップ）
+    let ti = 0;
+    for (const k of futureKeys) {
+      if (scores[k]) continue;
+      if (ti < allFutureTasks.length) {
+        if (eff[k].label !== allFutureTasks[ti].label) shifted = true;
+        eff[k] = allFutureTasks[ti++];
+      } else {
+        delete eff[k];
+        shifted = true;
+      }
+    }
+    if (shifted) setStore('ojuken_shifted_schedule', eff);
+  }
+  return shifted;
+}
+
+// === カレンダー描画（月曜始まり・12/14開始・じゅんびちゅう・先取り完了日・解いた数表示） ===
 let calYear = NOW.getFullYear();
 let calMonth = NOW.getMonth();
 
 function renderCalendar() {
+  // 1日1回の自動前倒しチェック
+  const lastCheck = getStore('ojuken_last_shift_check', '');
+  if (lastCheck !== todayKey) {
+    autoShiftScheduleIfAhead();
+    setStore('ojuken_last_shift_check', todayKey);
+  }
+
   document.getElementById('calTitle').textContent = `${calYear}年 ${calMonth + 1}月`;
   const grid = document.getElementById('calGrid');
   const dows = ['月','火','水','木','金','土','日'];
   let html = dows.map((d, i) => `<div class="cal-dow ${i===5?'sat':i===6?'sun':''}">${d}</div>`).join('');
 
-  const firstDow = (new Date(calYear, calMonth, 1).getDay() + 6) % 7; // 月曜=0, 日曜=6
+  const firstDow = (new Date(calYear, calMonth, 1).getDay() + 6) % 7;
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
   const scores = getStore('ojuken_scores', {});
+  const dailySolved = getStore('ojuken_daily_solved', {});
 
   for (let i = 0; i < firstDow; i++) html += `<div class="cal-cell empty"></div>`;
   for (let day = 1; day <= daysInMonth; day++) {
     const key = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
     const sch = getScheduleForDate(key);
+    const sc = scores[key];
+    const solvedToday = dailySolved[key] || 0;
+    const solvedBadge = solvedToday > 0 ? `<span class="cal-solved-cnt">${solvedToday}もん</span>` : '';
+
     if (!sch) {
-      html += `<div class="cal-cell before-start"><div class="cal-day-num"><span>${day}</span></div><div class="cal-task" style="color:#94A3B8">まえ</div></div>`;
+      html += `<div class="cal-cell before-start"><div class="cal-day-num"><span>${day}</span>${solvedBadge}</div><div class="cal-task" style="color:#94A3B8">まえ</div></div>`;
       continue;
     }
-    const sc = scores[key];
+    if (sch.pending && !sc) {
+      html += `<div class="cal-cell pending"><div class="cal-day-num"><span>${day}</span>${solvedBadge}</div><div class="cal-task" style="color:#94A3B8">じゅんびちゅう</div></div>`;
+      continue;
+    }
+
     const cls = [
       'cal-cell',
       key === todayKey ? 'today' : '',
@@ -660,34 +712,59 @@ function renderCalendar() {
     let scoreHtml = '';
     if (sc) {
       const scls = sc.pct >= 80 ? 'high' : sc.pct >= 60 ? 'mid' : 'low';
-      scoreHtml = `<div class="cal-score ${scls}">✅ ${sc.pct}%</div>`;
+      scoreHtml = `<div class="cal-score ${scls}">✅ ${sc.pct}% (${sc.correct}/${sc.total})</div>`;
+      if (sc.doneDate && sc.doneDate !== key) {
+        const shortD = sc.doneDate.slice(5).replace('-', '/');
+        scoreHtml += `<div class="cal-done-date">★${shortD}におわり</div>`;
+      }
     }
+    const labelTxt = (sc && sc.label) ? sc.label : sch.label;
+    const clickAttr = sch.pending ? '' : `onclick="startSelectedDate('${key}')"`;
     html += `
-      <div class="${cls}" onclick="startSelectedDate('${key}')">
-        <div class="cal-day-num"><span>${day}</span></div>
-        <div class="cal-task">${sch.label}</div>
+      <div class="${cls}" ${clickAttr}>
+        <div class="cal-day-num"><span>${day}</span>${solvedBadge}</div>
+        <div class="cal-task">${labelTxt}</div>
         ${scoreHtml}
       </div>
     `;
   }
   grid.innerHTML = html;
 
-  // 上部バナー（12/14以前は12/14スタート案内）
-  const activeKey = todayKey < START_DATE_KEY ? START_DATE_KEY : todayKey;
-  const tSch = getScheduleForDate(activeKey);
-  const tSc = scores[activeKey];
+  // 上部バナー：今日の未完了課題（すでに今日分が終わっていれば、次の未完了＝先取りおすすめを表示！）
+  const eff = getEffectiveSchedule();
+  const availKeys = Object.keys(eff).sort();
+  let nextKey = todayKey < START_DATE_KEY ? START_DATE_KEY : todayKey;
+  if (scores[nextKey]) {
+    const ahead = availKeys.find(k => k >= START_DATE_KEY && !scores[k]);
+    if (ahead) nextKey = ahead;
+  }
+  const tSch = getScheduleForDate(nextKey);
+  const tSc = scores[nextKey];
   const btn = document.getElementById('btnStartToday');
-  btn.setAttribute('onclick', `startSelectedDate('${activeKey}')`);
-  if (todayKey < START_DATE_KEY) {
-    document.getElementById('todayTitle').textContent = `📅 12月14日（月）スタート：${tSch.label}`;
-    document.getElementById('todayDesc').textContent = '月〜金は ペーパー・しじ、土・日は こうさく・めんせつ だよ';
-    btn.textContent = '▶ 12/14 のもんだいを ためす';
+  if (tSch && !tSch.pending) {
+    btn.disabled = false;
+    btn.setAttribute('onclick', `startSelectedDate('${nextKey}')`);
+    if (todayKey < START_DATE_KEY) {
+      document.getElementById('todayTitle').textContent = `📅 12月14日（月）スタート：${tSch.label}`;
+      document.getElementById('todayDesc').textContent = '月〜金は ペーパー・しじ、土・日は こうさく・めんせつ だよ（さきどりも OK！）';
+      btn.textContent = '▶ 12/14 のもんだいを はじめる';
+    } else if (nextKey !== todayKey) {
+      const shortN = nextKey.slice(5).replace('-', '/');
+      document.getElementById('todayTitle').textContent = `🌟 きょうのぶん おわり！つぎは ${shortN}：${tSch.label}`;
+      document.getElementById('todayDesc').textContent = 'どんどん さきどり しても いいよ！おわった 日も カレンダーに のこるよ';
+      btn.textContent = `▶ ${shortN} を さきどり する`;
+    } else {
+      document.getElementById('todayTitle').textContent = `📅 今日（${nextKey}）のワーク：${tSch.label}`;
+      document.getElementById('todayDesc').textContent = tSc
+        ? `✅ おわったよ（${tSc.pct}%：${tSc.correct}/${tSc.total}もん）— もう1回 チャレンジも できるよ`
+        : 'タップすると 今日やる もんだいが じゅんばんに スタートして、こえで よみあげるよ';
+      btn.textContent = '▶ きょうのもんだいを はじめる';
+    }
   } else {
-    document.getElementById('todayTitle').textContent = `📅 今日（${activeKey}）のワーク：${tSch.label}`;
-    document.getElementById('todayDesc').textContent = tSc
-      ? `✅ おわったよ（${tSc.pct}%：${tSc.correct}/${tSc.total}もん）— もう1回 チャレンジも できるよ`
-      : 'タップすると 今日やる もんだいが じゅんばんに スタートして、こえで よみあげるよ';
-    btn.textContent = '▶ きょうのもんだいを はじめる';
+    document.getElementById('todayTitle').textContent = '🎉 じゅんびした もんだいが ぜんぶ おわったよ！';
+    document.getElementById('todayDesc').textContent = 'つぎの 2週間ぶんを つくるから まっててね';
+    btn.textContent = 'じゅんびちゅう';
+    btn.disabled = true;
   }
 }
 
@@ -1252,10 +1329,21 @@ function finishSession() {
   const correct = gradedIndices.filter(i => stepResults[i] === true).length;
   const pct = Math.round((correct / total) * 100);
 
-  // その日の成績を保存
+  // その課題の成績＋完了した日付＋メニュー名を保存（過去問削除後もカレンダーに残る）
   const scores = getStore('ojuken_scores', {});
-  scores[sessionDateKey] = { correct, total, pct, updatedAt: new Date().toISOString() };
+  const curSch = getScheduleForDate(sessionDateKey);
+  scores[sessionDateKey] = {
+    correct, total, pct,
+    doneDate: todayKey,
+    label: (curSch && !curSch.pending) ? curSch.label : sessionTitle,
+    updatedAt: new Date().toISOString()
+  };
   setStore('ojuken_scores', scores);
+
+  // 今日実際に解いた累計問題数を加算記録
+  const dailySolved = getStore('ojuken_daily_solved', {});
+  dailySolved[todayKey] = (dailySolved[todayKey] || 0) + total;
+  setStore('ojuken_daily_solved', dailySolved);
 
   let lv = 'Lv.1（おもちゃで もう1回 やってみよう）';
   if (pct === 100) lv = 'Lv.3〜4（すごい！バッチリだよ！）';
