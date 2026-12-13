@@ -64,19 +64,24 @@
   }
   .matrix-card {
     background: #fff; border-radius: 18px; padding: 12px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.05); overflow-x: auto;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
   }
   table.matrix-tbl {
-    width: 100%; border-collapse: separate; border-spacing: 6px; min-width: 640px;
+    width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 6px;
   }
   table.matrix-tbl th {
-    font-size: 12.5px; font-weight: 900; color: var(--navy); padding: 6px 4px;
-    background: #F1F5F9; border-radius: 8px; text-align: center;
+    font-size: 12.5px; font-weight: 900; color: var(--navy); padding: 7px 6px;
+    background: #F1F5F9; border-radius: 8px; text-align: center; min-width: 138px;
+  }
+  table.matrix-tbl th.sticky-col {
+    position: sticky; left: 0; z-index: 6; min-width: 168px; background: #E2E8F0;
   }
   table.matrix-tbl td.genre-col {
+    position: sticky; left: 0; z-index: 5;
     font-size: 13.5px; font-weight: 900; color: var(--navy); padding: 8px 10px;
-    background: #F8FAFC; border-radius: 10px; border: 1.5px solid #E2E8F0;
-    white-space: nowrap; width: 170px;
+    background: #F8FAFC; border-radius: 10px; border: 1.5px solid #CBD5E1;
+    white-space: nowrap; min-width: 168px; box-shadow: 3px 0 6px rgba(0,0,0,0.04);
   }
   .sunday-tag {
     display: inline-block; font-size: 10px; font-weight: 800; color: #9F1239;
@@ -271,7 +276,7 @@
     <div class="hero-bar">
       <div>
         <div style="font-size:18px;font-weight:900;">🌟 ステップを クリアして つぎへ すすもう！</div>
-        <div style="font-size:12.5px;opacity:0.92;margin-top:3px;">こうさく・めんせつ は 日ようび だけ ひらくよ（親用9999 で いつでも テストOK）</div>
+        <div style="font-size:12.5px;opacity:0.92;margin-top:3px;">こうさく・めんせつ は 日ようび だけ ひらくよ（ひょうは よこに スクロール できるよ）</div>
       </div>
       <div class="hero-stats">
         <span class="stat-chip" id="statTodaySolved">🔥 きょう：0もん</span>
@@ -613,37 +618,63 @@ const MATRIX_ROWS = [
     genre: '🖍 テストさほう', sundayOnly: false,
     steps: [
       { id:'p1_s1', name:'〇・線・＝', decks:['p1'] },
-      { pending:true }, { pending:true }, { pending:true }
+      { pending:true, name:'うんぴつ・うつす' }
     ]
   },
   {
     genre: '🍎 かず', sundayOnly: false,
     steps: [
       { id:'p2_s1', name:'かぞえる・くらべる', decks:['p2'] },
-      { pending:true }, { pending:true }, { pending:true }
+      { pending:true, name:'ふえる・へる' },
+      { pending:true, name:'たりない・ちがい' },
+      { pending:true, name:'おなじに わける' },
+      { pending:true, name:'1たい多・なんばい' },
+      { pending:true, name:'おおきさ・おもさ' },
+      { pending:true, name:'お話と けいさん' }
     ]
   },
   {
     genre: '🔷 図形・めいろ', sundayOnly: false,
     steps: [
       { id:'p3_s1', name:'おなじ形・めいろ', decks:['p3'] },
-      { pending:true }, { pending:true }, { pending:true }
+      { pending:true, name:'点図形(てん)' },
+      { pending:true, name:'形をつくる・わける' },
+      { pending:true, name:'かさね図形' },
+      { pending:true, name:'おりがみ・たいしょう' },
+      { pending:true, name:'まわる図形' },
+      { pending:true, name:'つみき・みえかた' },
+      { pending:true, name:'ちず・みちのり' }
     ]
   },
   {
     genre: '🧩 すいり・きまり', sundayOnly: false,
     steps: [
       { id:'p4_s1', name:'きまり・なかま', decks:['p4'] },
-      { pending:true }, { pending:true }, { pending:true }
+      { pending:true, name:'丸のきまり・じゅん' },
+      { pending:true, name:'じかんの ながれ' },
+      { pending:true, name:'じょうけん すいり' }
     ]
   },
   {
-    genre: '👂 お話のきおく', sundayOnly: false,
+    genre: '👂 ことば・きおく', sundayOnly: false,
     steps: [
       { id:'p5_s1', name:'お話① こうえん', decks:['p5_0'] },
       { id:'p5_s2', name:'お話② たんじょうび', decks:['p5_1'] },
       { id:'p5_s3', name:'お話③ どうぶつえん', decks:['p5_2'] },
-      { pending:true }
+      { pending:true, name:'音のかず・あたま音' },
+      { pending:true, name:'え しりとり' },
+      { pending:true, name:'え の きおく' },
+      { pending:true, name:'ながい お話' }
+    ]
+  },
+  {
+    genre: '🌸 じょうしき・りか', sundayOnly: false,
+    steps: [
+      { pending:true, name:'きせつ・ぎょうじ' },
+      { pending:true, name:'ルール・マナー' },
+      { pending:true, name:'はたらく人・どうぐ' },
+      { pending:true, name:'どうぶつ・しょくぶつ' },
+      { pending:true, name:'りか(うく・かげ)' }
     ]
   },
   {
@@ -659,7 +690,9 @@ const MATRIX_ROWS = [
     genre: '🏆 そうごうもんだい', sundayOnly: false,
     steps: [
       { id:'p8_s1', name:'ミニもし ①', decks:['p8'] },
-      { pending:true }, { pending:true }, { pending:true }
+      { pending:true, name:'ミニもし ②' },
+      { pending:true, name:'ミニもし ③' },
+      { pending:true, name:'ミニもし ④' }
     ]
   },
   {
@@ -688,29 +721,35 @@ function renderMatrix() {
   const dailySolved = getStore('ojuken_daily_solved', {});
   let totalReady = 0, totalCleared = 0;
 
-  let html = `<thead><tr><th>ジャンル</th><th>ステップ 1</th><th>ステップ 2</th><th>ステップ 3</th><th>ステップ 4</th></tr></thead><tbody>`;
+  const maxCols = Math.max(...MATRIX_ROWS.map(r => r.steps.length));
+  let html = `<thead><tr><th class="sticky-col">ジャンル</th>${Array.from({length:maxCols}, (_,i)=>`<th>ステップ ${i+1}</th>`).join('')}</tr></thead><tbody>`;
   MATRIX_ROWS.forEach((row, rIdx) => {
     const lockedByDay = row.sundayOnly && !isSunday && !isParentMode;
     const sunBadge = row.sundayOnly ? '<span class="sunday-tag">日ようび</span>' : '';
     html += `<tr><td class="genre-col">${row.genre}${sunBadge}</td>`;
-    row.steps.forEach((cell, cIdx) => {
+    for (let cIdx = 0; cIdx < maxCols; cIdx++) {
+      const cell = row.steps[cIdx];
+      if (!cell) {
+        html += `<td></td>`;
+        continue;
+      }
       if (cell.pending) {
-        html += `<td><div class="m-cell pending"><div class="m-name">じゅんびちゅう</div></div></td>`;
-        return;
+        html += `<td><div class="m-cell pending"><div class="m-name">${cell.name || ''}</div><div style="font-size:10px;">じゅんびちゅう</div></div></td>`;
+        continue;
       }
       totalReady++;
       const sc = mScores[cell.id];
       if (sc) totalCleared++;
       if (lockedByDay) {
         html += `<td><div class="m-cell sun-lock"><div class="m-name">${cell.name}</div><div style="font-size:10.5px;font-weight:800;">🔒 日ようび だけ</div></div></td>`;
-        return;
+        continue;
       }
       const cls = sc ? 'm-cell done' : 'm-cell';
       const statusHtml = sc
         ? `<div class="m-score">✅ ${sc.pct}% (${sc.correct}/${sc.total})</div><div class="m-date">${sc.doneDate.slice(5).replace('-','/')}</div>`
         : `<div class="m-sub">▶ はじめる</div>`;
       html += `<td><div class="${cls}" onclick="startMatrixCell(${rIdx}, ${cIdx})"><div class="m-name">${cell.name}</div>${statusHtml}</div></td>`;
-    });
+    }
     html += `</tr>`;
   });
   html += `</tbody>`;
