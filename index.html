@@ -215,6 +215,20 @@
   .memo-pen-dot.active { box-shadow: 0 0 0 2.5px var(--navy); transform: scale(1.1); }
 
 
+
+  .prep-card {
+    background: linear-gradient(135deg, #ECFDF5, #D1FAE5);
+    border: 3px solid #10B981; border-radius: 18px; padding: 24px 20px; text-align: center;
+  }
+  .prep-title { font-size: 22px; font-weight: 900; color: #065F46; margin: 6px 0 12px; }
+  .prep-list {
+    background: #fff; border-radius: 14px; padding: 14px 18px; margin: 12px auto 18px;
+    max-width: 620px; text-align: left; font-size: 16px; font-weight: 800; color: var(--navy);
+    line-height: 1.9; border: 2px solid #A7F3D0; display: flex; flex-direction: column; gap: 6px;
+  }
+  .prep-list label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .prep-list input[type="checkbox"] { width: 22px; height: 22px; accent-color: #059669; }
+
   .tip-card {
     background: linear-gradient(135deg, #FFFBEB, #FEF3C7);
     border: 3px solid #F59E0B; border-radius: 18px; padding: 26px 20px; text-align: center;
@@ -313,6 +327,16 @@
 
     <div id="parentPeek" class="parent-peek hidden"></div>
 
+
+    <!-- じゅんびページ（道具・場所の確認 → じゅんびOKで開始） -->
+    <div id="areaPrep" class="hidden">
+      <div class="prep-card">
+        <div id="prepIcon" style="font-size:54px;">🧺</div>
+        <div id="prepTitle" class="prep-title">じゅんび しよう！</div>
+        <div id="prepList" class="prep-list"></div>
+        <button class="btn btn-emerald btn-lg" style="font-size:18px;padding:14px 30px;" onclick="advanceStep()">👍 じゅんび OK！はじめる ➡</button>
+      </div>
+    </div>
 
     <!-- 着手前「まちがえない コツ！」説明エリア（わかった！で開始） -->
     <div id="areaTip" class="hidden">
@@ -961,27 +985,32 @@ const DECK_ITEMS = {
       draw:()=>{ const slots=makeChoiceRow(['rabbit','bear','bus','dog'],310,175);slots.forEach(s=>drawImg(s.item,s.x,s.y,s.size));return {slots}; } }
   ],
   shiji_m: [
+    { kind:'prep', icon:'🚦', title:'まとめ しじゲーム の じゅんび！', parent:'準備：ティッシュ・クッション等', items:['ティッシュ・タオル・クッションが いつもの ばしょに あるかな？','ては おひざに おいて、1かいだけ よく きこう！'] },
     { kind:'oral', icon:'🚦', sub:'おみみを すまして、うごこう！', audioKey:'shiji_m0', parent:'まとめ指示①：ティッシュ1枚でテーブルの真ん中を拭く' },
     { kind:'oral', icon:'🚦', sub:'おみみを すまして、うごこう！', audioKey:'shiji_m2', parent:'まとめ指示②：手を洗う→タオルで拭く→椅子に座る' },
     { kind:'oral', icon:'🚦', sub:'おみみを すまして、うごこう！', audioKey:'shiji_m4', parent:'まとめ指示③：クッション2回→ドア前→ジャンプ3回→体操座り' }
   ],
   shiji_h: [
+    { kind:'prep', icon:'🚩', title:'あか・しろ はたあげ の じゅんび！', parent:'準備：赤と白の折り紙', items:['みぎて に「あかい おりがみ」を もとう！','ひだりて に「しろい おりがみ」を もとう！','てを まえに だして、じゅんび OK かな？'] },
     { kind:'oral', icon:'🚩', sub:'あか・しろ はたあげ！', audioKey:'shiji_h2', parent:'赤下げないで、白下げて！' },
     { kind:'oral', icon:'🚩', sub:'あか・しろ はたあげ！', audioKey:'shiji_h3', parent:'白上げないで、赤上げて！' },
     { kind:'oral', icon:'🚩', sub:'あか・しろ はたあげ！', audioKey:'shiji_h6', parent:'赤だけ下げて、白はそのまま！' }
   ],
   shiji_s: [
+    { kind:'prep', icon:'👂', title:'サイモンセイズ の じゅんび！', parent:'準備：動けるスペースに立つ', items:['たって うごける ひろい ばしょに たとう！','「せんせいが いいました」の ときだけ うごくよ！'] },
     { kind:'oral', icon:'👂', sub:'「せんせいが いいました」の ときだけ うごくよ！', audioKey:'shiji_s0', parent:'先生が言いました、頭を触って！（〇動く）' },
     { kind:'oral', icon:'👂', sub:'「せんせいが いいました」の ときだけ うごくよ！', audioKey:'shiji_s2', parent:'耳を触って！（×動かない）' },
     { kind:'oral', icon:'👂', sub:'「せんせいが いいました」の ときだけ うごくよ！', audioKey:'shiji_s3', parent:'先生が言いました、手を2回叩いて！（〇動く）' },
     { kind:'oral', icon:'👂', sub:'「せんせいが いいました」の ときだけ うごくよ！', audioKey:'shiji_s4', parent:'ジャンプして！（×動かない）' }
   ],
   shiji_o: [
+    { kind:'prep', icon:'🧱', title:'つみき おつかい の じゅんび！', parent:'準備：4色積み木・皿2枚・箱1個', items:['あか・あお・きいろ・しろ の つみき（または おはじき）を よういしよう！','おさら を 2まい（ひだり・みぎ）ならべよう！','はこ を 1こ つくえに おこう！'] },
     { kind:'oral', icon:'🧱', sub:'つみき おつかい ゲーム！', audioKey:'shiji_o0', parent:'青い積み木以外を1個ずつ取って箱に入れる' },
     { kind:'oral', icon:'🧱', sub:'つみき おつかい ゲーム！', audioKey:'shiji_o1', parent:'白は触らないで、赤1個と黄2個を右のお皿に並べる' }
   ],
   shiji: [], // 動的結合用
   ox_manner: [
+    { kind:'prep', icon:'🪑', title:'めんせつ の じゅんび！', parent:'準備：椅子に座って姿勢を整える', items:['いすに きれいに すわろう！（あしは ぶらぶら しないよ）','ては おひざに おいて、お話を さいごまで きこう！'] },
     { kind:'ox', icon:'🚪', audioKey:'ox_0', ans:true,  parent:'お作法①：ノックしてから「失礼します」と挨拶する → ⭕' },
     { kind:'ox', icon:'🪑', audioKey:'ox_1', ans:false, parent:'お作法②：足をぶらぶら・キョロキョロしていい？ → ❌' },
     { kind:'ox', icon:'👀', audioKey:'ox_2', ans:true,  parent:'お作法③：手を膝に置いて、先生の目を見て聞く → ⭕' },
@@ -1007,10 +1036,10 @@ const DECK_ITEMS = {
     { kind:'oral', icon:'📖', sub:'4コマ えほん おはなしづくり！', audioKey:'koma_prompt', isKoma:true, parent:'1〜4番目を見てお話を作る（名前・気持ち・セリフの3ルール）' }
   ],
   mensetsu: [],
-  seisaku_0: [{ kind:'oral', icon:'✂️', sub:'こうさく（5分）：さんかくおにぎり', audioKey:'sei_0', parent:'準備：白折り紙・黒海苔・画用紙・のり。三角折り＋海苔貼り＋片付け' }],
-  seisaku_1: [{ kind:'oral', icon:'✂️', sub:'こうさく（10分）：あかいやねの おうち', audioKey:'sei_1', parent:'準備：赤青折り紙・画用紙・のり・クーピー。指折り復唱→制作→片付け' }],
-  seisaku_2: [{ kind:'oral', icon:'✂️', sub:'こうさく（S・12分）：どうぶつメダル', audioKey:'sei_2', parent:'準備：2穴厚紙丸・折り紙・毛糸・はさみ・のり・クーピー' }],
-  seisaku_3: [{ kind:'oral', icon:'✂️', sub:'こうさく（H・8分）：おりがみ＋おはし', audioKey:'sei_3', parent:'準備：三角2回折り紙・新折り紙・お箸・皿2枚・豆5個' }],
+  seisaku_0: [{ kind:'prep', icon:'✂️', title:'こうさく①（さんかくおにぎり）の じゅんび！', parent:'準備：白折り紙・黒海苔・画用紙・のり', items:['しろい おりがみ 1まい','くろい ちいさな かみ（のり用）','がようし・のり・ぬれた おしぼり（めやす 5分）'] }, { kind:'oral', icon:'✂️', sub:'こうさく（5分）：さんかくおにぎり', audioKey:'sei_0', parent:'準備：白折り紙・黒海苔・画用紙・のり。三角折り＋海苔貼り＋片付け' }],
+  seisaku_1: [{ kind:'prep', icon:'✂️', title:'こうさく②（あかいやねの おうち）の じゅんび！', parent:'準備：赤青折り紙・画用紙・のり・クーピー', items:['あかい おりがみ 1まい・あおい おりがみ 1まい','がようし・のり・おしぼり','クーピー（ちゃいろ・きいろ）（めやす 10分）'] }, { kind:'oral', icon:'✂️', sub:'こうさく（10分）：あかいやねの おうち', audioKey:'sei_1', parent:'準備：赤青折り紙・画用紙・のり・クーピー。指折り復唱→制作→片付け' }],
+  seisaku_2: [{ kind:'prep', icon:'✂️', title:'こうさく（S・どうぶつメダル）の じゅんび！', parent:'準備：2穴厚紙丸・折り紙・毛糸・はさみ・のり・クーピー', items:['まるを かいた あつがみ（上に 2つ あな）','おりがみ 1まい・けいと（30cm）','はさみ・のり・おしぼり・クーピー（めやす 12分）'] }, { kind:'oral', icon:'✂️', sub:'こうさく（S・12分）：どうぶつメダル', audioKey:'sei_2', parent:'準備：2穴厚紙丸・折り紙・毛糸・はさみ・のり・クーピー' }],
+  seisaku_3: [{ kind:'prep', icon:'✂️', title:'こうさく（H・おりがみ＋おはし）の じゅんび！', parent:'準備：三角2回折り紙・新折り紙・お箸・皿2枚・豆5個', items:['さんかくに 2かい おった おりがみ 1まい・あたらしい おりがみ 1まい','おはし・おさら 2まい・まめ（または スポンジ）5こ（めやす 8分）'] }, { kind:'oral', icon:'✂️', sub:'こうさく（H・8分）：おりがみ＋おはし', audioKey:'sei_3', parent:'準備：三角2回折り紙・新折り紙・お箸・皿2枚・豆5個' }],
   seisaku: []
 };
 DECK_ITEMS.shiji = [...DECK_ITEMS.shiji_m, ...DECK_ITEMS.shiji_h.slice(0,2), ...DECK_ITEMS.shiji_s.slice(0,2)];
@@ -1099,10 +1128,22 @@ function renderStep(autoPlay=true) {
   document.getElementById('btnGrade').classList.remove('hidden');
   document.getElementById('btnNext').classList.add('hidden');
 
+  document.getElementById('areaPrep').classList.add('hidden');
   document.getElementById('areaTip').classList.add('hidden');
   document.getElementById('areaOX').classList.add('hidden');
   document.getElementById('areaPaper').classList.add('hidden');
   document.getElementById('areaOral').classList.add('hidden');
+
+  if (st.kind === 'prep') {
+    stopAllAudio();
+    document.getElementById('areaPrep').classList.remove('hidden');
+    document.getElementById('memoDock').classList.add('hidden');
+    document.getElementById('prepIcon').textContent = st.icon || '🧺';
+    document.getElementById('prepTitle').textContent = st.title;
+    document.getElementById('prepList').innerHTML = st.items.map(it => `<label><input type="checkbox"><span>${it}</span></label>`).join('');
+    document.getElementById('btnReplay').disabled = true;
+    return;
+  }
 
   if (st.kind === 'tip') {
     document.getElementById('areaTip').classList.remove('hidden');
@@ -1322,9 +1363,10 @@ function answerOX(userAns) {
 }
 
 function finishSession() {
+  document.getElementById('areaPrep').classList.add('hidden');
   document.getElementById('areaTip').classList.add('hidden');
   document.getElementById('areaOX').classList.add('hidden');
-  const gradedIndices = sessionSteps.map((s, i) => s.kind !== 'tip' ? i : -1).filter(i => i >= 0);
+  const gradedIndices = sessionSteps.map((s, i) => (s.kind !== 'tip' && s.kind !== 'prep') ? i : -1).filter(i => i >= 0);
   const total = gradedIndices.length || 1;
   const correct = gradedIndices.filter(i => stepResults[i] === true).length;
   const pct = Math.round((correct / total) * 100);
