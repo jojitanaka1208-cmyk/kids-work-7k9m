@@ -369,6 +369,7 @@
         <div class="color-dot" style="background:#1F2937" onclick="setPenColor('#1F2937', this)"></div>
         <div class="color-dot" style="background:#16A34A" onclick="setPenColor('#16A34A', this)"></div>
         <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-outline" id="btnPenMode" style="padding:7px 10px;font-size:12px;" onclick="togglePenMode()">👆 ゆびもOK</button>
           <button class="btn btn-outline" style="padding:7px 11px;font-size:12.5px;" onclick="undoStroke()">↩ もどす</button>
           <button class="btn btn-outline" style="padding:7px 11px;font-size:12.5px;" onclick="clearCanvas()">🗑 けす</button>
           <button class="btn btn-emerald" id="btnGrade" onclick="gradeCurrent()">💯 まるつけ</button>
@@ -842,10 +843,56 @@ const drawCanvas = document.getElementById('drawCanvas'), drawCtx = drawCanvas.g
 let penColor='#2563EB', drawing=false, strokes=[], currentStroke=null;
 function setPenColor(col, el) { penColor=col; document.querySelectorAll('.color-dot').forEach(d=>d.classList.remove('active')); el.classList.add('active'); }
 function getPos(e) { const r=drawCanvas.getBoundingClientRect(); return { x:(e.clientX-r.left)*(drawCanvas.width/r.width), y:(e.clientY-r.top)*(drawCanvas.height/r.height) }; }
-drawCanvas.addEventListener('pointerdown', e=>{ e.preventDefault(); drawCanvas.setPointerCapture(e.pointerId); drawing=true; const p=getPos(e); currentStroke={color:penColor,points:[p]}; drawCtx.strokeStyle=penColor; drawCtx.lineWidth=7; drawCtx.lineCap='round'; drawCtx.lineJoin='round'; drawCtx.beginPath(); drawCtx.moveTo(p.x,p.y); });
-drawCanvas.addEventListener('pointermove', e=>{ if(!drawing)return; e.preventDefault(); const p=getPos(e); currentStroke.points.push(p); drawCtx.lineTo(p.x,p.y); drawCtx.stroke(); });
-function endDraw(){ if(!drawing)return; drawing=false; if(currentStroke&&currentStroke.points.length) strokes.push(currentStroke); currentStroke=null; }
-drawCanvas.addEventListener('pointerup', endDraw); drawCanvas.addEventListener('pointercancel', endDraw);
+let penOnlyMode = false, activeDrawPid = null, activeMemoPid = null;
+function updatePenModeUI() {
+  const b = document.getElementById('btnPenMode');
+  if (!b) return;
+  if (penOnlyMode) { b.textContent = '✏️ ペンだけ'; b.style.background = '#EFF6FF'; b.style.borderColor = '#2563EB'; b.style.color = '#1D4ED8'; }
+  else { b.textContent = '👆 ゆびもOK'; b.style.background = '#fff'; b.style.borderColor = '#CBD5E1'; b.style.color = '#1E293B'; }
+}
+function togglePenMode() { penOnlyMode = !penOnlyMode; updatePenModeUI(); }
+function shouldAcceptPointer(e) {
+  if (e.pointerType === 'pen') {
+    if (!penOnlyMode) { penOnlyMode = true; updatePenModeUI(); }
+    return true;
+  }
+  if (e.pointerType === 'mouse') return true;
+  if (e.pointerType === 'touch') {
+    if (penOnlyMode) return false;
+    if ((e.width && e.width > 26) || (e.height && e.height > 26)) return false;
+    return true;
+  }
+  return true;
+}
+drawCanvas.addEventListener('pointerdown', e=>{
+  if (!shouldAcceptPointer(e)) return;
+  if (drawing && activeDrawPid !== null && activeDrawPid !== e.pointerId) return;
+  e.preventDefault();
+  try { drawCanvas.setPointerCapture(e.pointerId); } catch(_){}
+  drawing = true; activeDrawPid = e.pointerId;
+  const p = getPos(e);
+  currentStroke = {color:penColor, points:[p]};
+  drawCtx.strokeStyle = penColor; drawCtx.lineWidth = 7; drawCtx.lineCap = 'round'; drawCtx.lineJoin = 'round';
+  drawCtx.beginPath(); drawCtx.moveTo(p.x, p.y);
+});
+drawCanvas.addEventListener('pointermove', e=>{
+  if (!drawing || e.pointerId !== activeDrawPid) return;
+  e.preventDefault();
+  const p = getPos(e); currentStroke.points.push(p); drawCtx.lineTo(p.x, p.y); drawCtx.stroke();
+});
+function endDraw(e){
+  if (!drawing || (e && e.pointerId !== activeDrawPid)) return;
+  drawing = false; activeDrawPid = null;
+  if (currentStroke && currentStroke.points.length) strokes.push(currentStroke);
+  currentStroke = null;
+}
+function cancelDraw(e){
+  if (!drawing || (e && e.pointerId !== activeDrawPid)) return;
+  drawing = false; activeDrawPid = null; currentStroke = null;
+  redrawStrokes();
+}
+drawCanvas.addEventListener('pointerup', endDraw);
+drawCanvas.addEventListener('pointercancel', cancelDraw);
 function redrawStrokes(){ drawCtx.clearRect(0,0,drawCanvas.width,drawCanvas.height); for(const st of strokes){ drawCtx.strokeStyle=st.color; drawCtx.lineWidth=7; drawCtx.lineCap='round'; drawCtx.lineJoin='round'; drawCtx.beginPath(); st.points.forEach((p,i)=>i===0?drawCtx.moveTo(p.x,p.y):drawCtx.lineTo(p.x,p.y)); drawCtx.stroke(); } }
 function undoStroke(){ strokes.pop(); redrawStrokes(); }
 function clearCanvas(){ strokes=[]; redrawStrokes(); }
@@ -855,10 +902,38 @@ const memoCanvas=document.getElementById('memoCanvas'), memoCtx=memoCanvas.getCo
 let memoPenColor='#1F2937', memoDrawing=false, memoStrokesByStep={}, currentMemoStroke=null;
 function setMemoPen(col,el){ memoPenColor=col; document.querySelectorAll('.memo-pen-dot').forEach(d=>d.classList.remove('active')); el.classList.add('active'); }
 function getMemoPos(e){ const r=memoCanvas.getBoundingClientRect(); return { x:(e.clientX-r.left)*(memoCanvas.width/r.width), y:(e.clientY-r.top)*(memoCanvas.height/r.height) }; }
-memoCanvas.addEventListener('pointerdown', e=>{ e.preventDefault(); memoCanvas.setPointerCapture(e.pointerId); memoDrawing=true; const p=getMemoPos(e); currentMemoStroke={color:memoPenColor,points:[p]}; memoCtx.strokeStyle=memoPenColor; memoCtx.lineWidth=3.5; memoCtx.lineCap='round'; memoCtx.lineJoin='round'; memoCtx.beginPath(); memoCtx.moveTo(p.x,p.y); });
-memoCanvas.addEventListener('pointermove', e=>{ if(!memoDrawing)return; e.preventDefault(); const p=getMemoPos(e); currentMemoStroke.points.push(p); memoCtx.lineTo(p.x,p.y); memoCtx.stroke(); });
-function endMemoDraw(){ if(!memoDrawing)return; memoDrawing=false; if(currentMemoStroke&&currentMemoStroke.points.length){ if(!memoStrokesByStep[stepIdx])memoStrokesByStep[stepIdx]=[]; memoStrokesByStep[stepIdx].push(currentMemoStroke); } currentMemoStroke=null; }
-memoCanvas.addEventListener('pointerup', endMemoDraw); memoCanvas.addEventListener('pointercancel', endMemoDraw);
+memoCanvas.addEventListener('pointerdown', e=>{
+  if (!shouldAcceptPointer(e)) return;
+  if (memoDrawing && activeMemoPid !== null && activeMemoPid !== e.pointerId) return;
+  e.preventDefault();
+  try { memoCanvas.setPointerCapture(e.pointerId); } catch(_){}
+  memoDrawing = true; activeMemoPid = e.pointerId;
+  const p = getMemoPos(e);
+  currentMemoStroke = {color:memoPenColor, points:[p]};
+  memoCtx.strokeStyle = memoPenColor; memoCtx.lineWidth = 3.5; memoCtx.lineCap = 'round'; memoCtx.lineJoin = 'round';
+  memoCtx.beginPath(); memoCtx.moveTo(p.x, p.y);
+});
+memoCanvas.addEventListener('pointermove', e=>{
+  if (!memoDrawing || e.pointerId !== activeMemoPid) return;
+  e.preventDefault();
+  const p = getMemoPos(e); currentMemoStroke.points.push(p); memoCtx.lineTo(p.x, p.y); memoCtx.stroke();
+});
+function endMemoDraw(e){
+  if (!memoDrawing || (e && e.pointerId !== activeMemoPid)) return;
+  memoDrawing = false; activeMemoPid = null;
+  if (currentMemoStroke && currentMemoStroke.points.length) {
+    if (!memoStrokesByStep[stepIdx]) memoStrokesByStep[stepIdx] = [];
+    memoStrokesByStep[stepIdx].push(currentMemoStroke);
+  }
+  currentMemoStroke = null;
+}
+function cancelMemoDraw(e){
+  if (!memoDrawing || (e && e.pointerId !== activeMemoPid)) return;
+  memoDrawing = false; activeMemoPid = null; currentMemoStroke = null;
+  redrawMemo();
+}
+memoCanvas.addEventListener('pointerup', endMemoDraw);
+memoCanvas.addEventListener('pointercancel', cancelMemoDraw);
 function redrawMemoForStep(idx){ memoCtx.clearRect(0,0,memoCanvas.width,memoCanvas.height); (memoStrokesByStep[idx]||[]).forEach(st=>{ memoCtx.strokeStyle=st.color; memoCtx.lineWidth=3.5; memoCtx.lineCap='round'; memoCtx.lineJoin='round'; memoCtx.beginPath(); st.points.forEach((p,i)=>i===0?memoCtx.moveTo(p.x,p.y):memoCtx.lineTo(p.x,p.y)); memoCtx.stroke(); }); document.getElementById('memoLabel').textContent=`✏️ ${idx+1}もんめ のメモらん（Apple Pencil・ゆびで じゆうに かけるよ）`; }
 function undoMemo(){ if(memoStrokesByStep[stepIdx])memoStrokesByStep[stepIdx].pop(); redrawMemoForStep(stepIdx); }
 function clearMemo(){ memoStrokesByStep[stepIdx]=[]; redrawMemoForStep(stepIdx); }
