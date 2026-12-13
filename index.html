@@ -94,6 +94,14 @@
   }
   .m-cell:hover { border-color: var(--blue); background: #EFF6FF; }
   .m-cell.done { background: #F0FDF4; border-color: #22C55E; }
+  .m-cell.cleared { background: #E2E8F0; border-color: #CBD5E1; color: #64748B; cursor: default; opacity: 0.78; }
+  .m-cell.cleared:hover { border-color: #CBD5E1; background: #E2E8F0; }
+  .m-cell.cleared .m-name { color: #64748B; }
+  .m-cell.cleared .m-score { background: #CBD5E1; color: #475569; }
+  .m-cell.retry { background: #FFFBEB; border-color: #F59E0B; }
+  .m-cell.retry:hover { border-color: #D97706; background: #FEF3C7; }
+  .m-cell.retry .m-score { background: #FEF3C7; color: #B45309; }
+  .m-cell.next-up { border-color: #2563EB; background: #EFF6FF; box-shadow: 0 0 0 2px rgba(37,99,235,0.18); }
   .m-cell.pending { background: #F8FAFC; border: 1.5px dashed #CBD5E1; color: #94A3B8; cursor: default; }
   .m-cell.pending:hover { border-color: #CBD5E1; background: #F8FAFC; }
   .m-cell.sun-lock { background: #FFF1F2; border: 1.5px dashed #FDA4AF; color: #BE123C; cursor: not-allowed; }
@@ -729,11 +737,47 @@ const MATRIX_ROWS = [
   }
 ];
 
+function isPerfectCleared(sc) {
+  return !!(sc && sc.total > 0 && sc.correct >= sc.total);
+}
+
+// 縦シーケンス（ステップ1列を上から下へ → ステップ2列を上から下へ…）で次の未満点セルを探す
+function findNextVerticalCell(afterRow = -1, afterCol = 0) {
+  const mScores = getStore('ojuken_matrix_scores', {});
+  const maxCols = Math.max(...MATRIX_ROWS.map(r => r.steps.length));
+  const seq = [];
+  for (let c = 0; c < maxCols; c++) {
+    for (let r = 0; r < MATRIX_ROWS.length; r++) {
+      seq.push({ r, c });
+    }
+  }
+  const canPlay = ({ r, c }) => {
+    const row = MATRIX_ROWS[r], cell = row.steps[c];
+    if (!cell || cell.pending) return false;
+    if (row.sundayOnly && !isSunday && !isParentMode) return false;
+    if (!isParentMode && isPerfectCleared(mScores[cell.id])) return false;
+    return true;
+  };
+  let startIdx = 0;
+  if (afterRow >= 0) {
+    const curPos = seq.findIndex(p => p.r === afterRow && p.c === afterCol);
+    startIdx = curPos >= 0 ? curPos + 1 : 0;
+  }
+  for (let i = startIdx; i < seq.length; i++) {
+    if (canPlay(seq[i])) return seq[i];
+  }
+  for (let i = 0; i < startIdx; i++) {
+    if (canPlay(seq[i])) return seq[i];
+  }
+  return null;
+}
+
 function renderMatrix() {
   const tbl = document.getElementById('matrixTable');
   const mScores = getStore('ojuken_matrix_scores', {});
   const dailySolved = getStore('ojuken_daily_solved', {});
   let totalReady = 0, totalCleared = 0;
+  const nextTarget = findNextVerticalCell();
 
   const maxCols = Math.max(...MATRIX_ROWS.map(r => r.steps.length));
   const colLabels = ['ステップ1<br><span style="font-size:10px;color:#059669">きそ</span>','ステップ2<br><span style="font-size:10px;color:#059669">きそ</span>','ステップ3<br><span style="font-size:10px;color:#059669">きそ</span>','ステップ4<br><span style="font-size:10px;color:#2563EB">おうよう</span>','ステップ5<br><span style="font-size:10px;color:#2563EB">おうよう</span>','ステップ6<br><span style="font-size:10px;color:#D97706">チャレンジ</span>'];
@@ -754,16 +798,25 @@ function renderMatrix() {
       }
       totalReady++;
       const sc = mScores[cell.id];
-      if (sc) totalCleared++;
+      const perfect = isPerfectCleared(sc);
+      if (perfect) totalCleared++;
       if (lockedByDay) {
         html += `<td><div class="m-cell sun-lock"><div class="m-name">${cell.name}</div><div style="font-size:10.5px;font-weight:800;">🔒 日ようび だけ</div></div></td>`;
         continue;
       }
-      const cls = sc ? 'm-cell done' : 'm-cell';
-      const statusHtml = sc
-        ? `<div class="m-score">✅ ${sc.pct}% (${sc.correct}/${sc.total})</div><div class="m-date">${sc.doneDate.slice(5).replace('-','/')}</div>`
-        : `<div class="m-sub">▶ はじめる</div>`;
-      html += `<td><div class="${cls}" onclick="startMatrixCell(${rIdx}, ${cIdx})"><div class="m-name">${cell.name}</div>${statusHtml}</div></td>`;
+      if (perfect) {
+        const clickAttr = isParentMode ? `onclick="startMatrixCell(${rIdx}, ${cIdx})"` : '';
+        const curStyle = isParentMode ? 'style="cursor:pointer;"' : '';
+        html += `<td><div class="m-cell cleared" ${curStyle} ${clickAttr}><div class="m-name">${cell.name}</div><div class="m-score">✅ ${sc.correct}/${sc.total} まんてん</div><div class="m-date">${sc.doneDate.slice(5).replace('-','/')}</div></div></td>`;
+        continue;
+      }
+      const isNext = nextTarget && nextTarget.r === rIdx && nextTarget.c === cIdx;
+      if (sc) {
+        html += `<td><div class="m-cell retry${isNext ? ' next-up' : ''}" onclick="startMatrixCell(${rIdx}, ${cIdx})"><div class="m-name">${cell.name}</div><div class="m-score">🔁 ${sc.correct}/${sc.total} もん</div><div class="m-date">${sc.doneDate.slice(5).replace('-','/')}</div></div></td>`;
+      } else {
+        const subTxt = isNext ? '👉 つぎは これ！' : '▶ はじめる';
+        html += `<td><div class="m-cell${isNext ? ' next-up' : ''}" onclick="startMatrixCell(${rIdx}, ${cIdx})"><div class="m-name">${cell.name}</div><div class="m-sub">${subTxt}</div></div></td>`;
+      }
     }
     html += `</tr>`;
   });
@@ -1287,6 +1340,8 @@ function startMatrixCell(rIdx, cIdx) {
   const row = MATRIX_ROWS[rIdx], cell = row.steps[cIdx];
   if (!cell || cell.pending) return;
   if (row.sundayOnly && !isSunday && !isParentMode) return;
+  const mScores = getStore('ojuken_matrix_scores', {});
+  if (!isParentMode && isPerfectCleared(mScores[cell.id])) return;
   activeRowIdx = rIdx; activeColIdx = cIdx; activeCellId = cell.id;
   sessionTitle = `${row.genre}：${cell.name}`;
   sessionSteps = [];
@@ -1521,11 +1576,15 @@ function finishSession() {
   else if (pct >= 75) lv = 'Lv.3（とても よく できたね！）';
   else if (pct >= 50) lv = 'Lv.2（あと すこし！いいかんじ！）';
 
-  // 同じ行の次のステップが準備済みなら「つぎのステップへ」ボタンを出す
-  const row = MATRIX_ROWS[activeRowIdx];
-  const nextCell = row && row.steps[activeColIdx + 1];
-  const nextBtnHtml = (nextCell && !nextCell.pending)
-    ? `<button class="btn btn-emerald btn-lg" onclick="startMatrixCell(${activeRowIdx}, ${activeColIdx+1})">▶ つぎの ステップ（${nextCell.name}）へ</button>`
+  // 縦シーケンス（ステップ1を上から下へ → ステップ2へ）で次の未満点セルへ誘導
+  const nextPos = findNextVerticalCell(activeRowIdx, activeColIdx);
+  const nextRow = nextPos ? MATRIX_ROWS[nextPos.r] : null;
+  const nextCell = nextRow ? nextRow.steps[nextPos.c] : null;
+  const nextBtnHtml = nextCell
+    ? `<button class="btn btn-emerald btn-lg" onclick="startMatrixCell(${nextPos.r}, ${nextPos.c})">▶ つぎへ（${nextRow.genre}：${nextCell.name}）</button>`
+    : '';
+  const retryBtnHtml = (correct < total || isParentMode)
+    ? `<button class="btn btn-outline" onclick="startMatrixCell(${activeRowIdx}, ${activeColIdx})">🔁 もういちど</button>`
     : '';
 
   const sum = document.getElementById('scoreSummary');
@@ -1534,11 +1593,11 @@ function finishSession() {
     <div style="font-size:20px;font-weight:900;color:var(--navy)">🎉 ${sessionTitle} おわり！</div>
     <div class="score-big">${correct} / ${total} もん（${pct}%）</div>
     <div class="lv-badge">${lv}</div>
-    <p style="font-size:13px;color:var(--muted);margin:6px 0 14px;">${isParentMode ? '🔓 親用モードなので きろく していないよ！' : `マトリクスに ${pct}% を きろく したよ！`}</p>
+    <p style="font-size:13px;color:var(--muted);margin:6px 0 14px;">${isParentMode ? '🔓 親用モードなので きろく していないよ！' : `マトリクスに ${correct}/${total} もん を きろく したよ！`}</p>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
       ${nextBtnHtml}
       <button class="btn btn-primary btn-lg" onclick="showHome()">🎯 マトリクスへ もどる</button>
-      <button class="btn btn-outline" onclick="startMatrixCell(${activeRowIdx}, ${activeColIdx})">🔁 もういちど</button>
+      ${retryBtnHtml}
     </div>
   `;
   playVoiceKey('fb_done', 'おつかれさま！さいごまで よく がんばったね！');
