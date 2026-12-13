@@ -190,6 +190,23 @@
     background: #FFFDF7;
   }
   .memo-saved { font-size: 11.5px; color: var(--emerald); font-weight: 700; }
+
+  .cal-cell.before-start { background: #F8FAFC; border-color: #E2E8F0; opacity: 0.45; cursor: default; }
+  .cal-cell.before-start:hover { border-color: #E2E8F0; background: #F8FAFC; }
+  .memo-canvas-wrap {
+    position: relative; width: 100%; background: #FFFDF7;
+    border: 1.5px solid #CBD5E1; border-radius: 10px; overflow: hidden;
+    touch-action: none;
+    background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  canvas.memo-canvas { display: block; width: 100%; height: 170px; cursor: crosshair; touch-action: none; }
+  .memo-pen-dot {
+    width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff;
+    box-shadow: 0 0 0 1.5px #94A3B8; cursor: pointer; display: inline-block;
+  }
+  .memo-pen-dot.active { box-shadow: 0 0 0 2.5px var(--navy); transform: scale(1.1); }
+
   .hidden { display: none !important; }
   .timer-pill {
     font-size: 14px; font-weight: 800; color: var(--navy);
@@ -313,16 +330,24 @@
   </section>
 </main>
 
-<!-- === 画面下部の常設メモ欄 === -->
-<div class="memo-dock">
+<!-- === 各問題ごとの Apple Pencil 手書きメモ欄 === -->
+<div class="memo-dock hidden" id="memoDock">
   <div class="memo-card">
     <div class="memo-head">
-      <strong id="memoLabel">📝 今日のメモ（親の気づき・つまずき記録）</strong>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span id="memoSaved" class="memo-saved"></span>
-        <button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="copyMemo()">📋 コピー</button>
+      <strong id="memoLabel">✏️ メモらん（Apple Pencil・ゆびで じゆうに かけるよ）</strong>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span class="memo-pen-dot active" style="background:#1F2937" onclick="setMemoPen('#1F2937', this)" title="黒"></span>
+        <span class="memo-pen-dot" style="background:#2563EB" onclick="setMemoPen('#2563EB', this)" title="青"></span>
+        <span class="memo-pen-dot" style="background:#DC2626" onclick="setMemoPen('#DC2626', this)" title="赤"></span>
+        <button class="btn btn-outline" style="padding:4px 9px;font-size:12px;" onclick="undoMemo()">↩ もどす</button>
+        <button class="btn btn-outline" style="padding:4px 9px;font-size:12px;" onclick="clearMemo()">🗑 けす</button>
       </div>
     </div>
+    <div class="memo-canvas-wrap">
+      <canvas id="memoCanvas" class="memo-canvas" width="960" height="220"></canvas>
+    </div>
+  </div>
+</div>
     <textarea id="memoInput" placeholder="例：問2でフライングした／斜線をつけて数えられた／お話の記憶の色がバッチリ！"></textarea>
   </div>
 </div>
@@ -441,104 +466,143 @@ function updateTicketUI() {
   }
 }
 
-// メモ欄の読み書き
-const memoInput = document.getElementById('memoInput');
-function loadMemoForDate(dateKey) {
-  activeMemoDate = dateKey;
-  document.getElementById('memoLabel').textContent = `📝 ${dateKey} のメモ（親の気づき・つまずき記録）`;
-  const memos = getStore('ojuken_memos', {});
-  memoInput.value = memos[dateKey] || '';
-  document.getElementById('memoSaved').textContent = '';
+// === 問題ごとの Apple Pencil 手書きメモキャンバス ===
+const memoCanvas = document.getElementById('memoCanvas');
+const memoCtx = memoCanvas.getContext('2d');
+let memoPenColor = '#1F2937';
+let memoDrawing = false;
+let memoStrokesByStep = {}; // stepIdx -> strokes[]
+let currentMemoStroke = null;
+
+function setMemoPen(col, el) {
+  memoPenColor = col;
+  document.querySelectorAll('.memo-pen-dot').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
 }
-memoInput.addEventListener('input', () => {
-  const memos = getStore('ojuken_memos', {});
-  memos[activeMemoDate] = memoInput.value;
-  setStore('ojuken_memos', memos);
-  document.getElementById('memoSaved').textContent = '✓ 保存しました';
+function getMemoPos(e) {
+  const r = memoCanvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * (memoCanvas.width / r.width), y: (e.clientY - r.top) * (memoCanvas.height / r.height) };
+}
+memoCanvas.addEventListener('pointerdown', e => {
+  e.preventDefault(); memoCanvas.setPointerCapture(e.pointerId); memoDrawing = true;
+  const p = getMemoPos(e);
+  currentMemoStroke = { color: memoPenColor, points: [p] };
+  memoCtx.strokeStyle = memoPenColor; memoCtx.lineWidth = 3.5; memoCtx.lineCap = 'round'; memoCtx.lineJoin = 'round';
+  memoCtx.beginPath(); memoCtx.moveTo(p.x, p.y);
 });
-function copyMemo() {
-  const scores = getStore('ojuken_scores', {});
-  const sc = scores[activeMemoDate];
-  const scTxt = sc ? `【${activeMemoDate} 結果】${sc.correct}/${sc.total}問 (${sc.pct}%)\n` : `【${activeMemoDate} メモ】\n`;
-  const full = scTxt + (memoInput.value || '（メモなし）');
-  if (navigator.clipboard) navigator.clipboard.writeText(full).then(() => {
-    document.getElementById('memoSaved').textContent = '📋 コピーしました！';
-  });
+memoCanvas.addEventListener('pointermove', e => {
+  if (!memoDrawing) return; e.preventDefault();
+  const p = getMemoPos(e); currentMemoStroke.points.push(p);
+  memoCtx.lineTo(p.x, p.y); memoCtx.stroke();
+});
+function endMemoDraw() {
+  if (!memoDrawing) return; memoDrawing = false;
+  if (currentMemoStroke && currentMemoStroke.points.length) {
+    if (!memoStrokesByStep[stepIdx]) memoStrokesByStep[stepIdx] = [];
+    memoStrokesByStep[stepIdx].push(currentMemoStroke);
+  }
+  currentMemoStroke = null;
 }
+memoCanvas.addEventListener('pointerup', endMemoDraw);
+memoCanvas.addEventListener('pointercancel', endMemoDraw);
+
+function redrawMemoForStep(idx) {
+  memoCtx.clearRect(0, 0, memoCanvas.width, memoCanvas.height);
+  const list = memoStrokesByStep[idx] || [];
+  for (const st of list) {
+    memoCtx.strokeStyle = st.color; memoCtx.lineWidth = 3.5; memoCtx.lineCap = 'round'; memoCtx.lineJoin = 'round';
+    memoCtx.beginPath();
+    st.points.forEach((p, i) => i === 0 ? memoCtx.moveTo(p.x, p.y) : memoCtx.lineTo(p.x, p.y));
+    memoCtx.stroke();
+  }
+  document.getElementById('memoLabel').textContent = `✏️ ${idx + 1}もんめ のメモらん（Apple Pencil・ゆびで じゆうに かけるよ）`;
+}
+function undoMemo() {
+  if (memoStrokesByStep[stepIdx]) memoStrokesByStep[stepIdx].pop();
+  redrawMemoForStep(stepIdx);
+}
+function clearMemo() {
+  memoStrokesByStep[stepIdx] = [];
+  redrawMemoForStep(stepIdx);
+}
+function loadMemoForDate() {} // 互換ダミー
 
 // === カレンダーのスケジュール定義（2026/12/14〜2027/1/10） ===
+const START_DATE_KEY = '2026-12-14';
 const SCHEDULE = {
   '2026-12-14': { label: 'テスト作法＋数量', decks: ['p1', 'p2'] },
   '2026-12-15': { label: 'お話の記憶①', decks: ['p5_0'] },
-  '2026-12-16': { label: '制作①＋指示', decks: ['seisaku_0', 'shiji_m'] },
-  '2026-12-17': { label: '推理・仲間外れ', decks: ['p4'] },
-  '2026-12-18': { label: '指示＋面接', decks: ['shiji_m', 'qa_basic'] },
-  '2026-12-19': { label: '運動・体験＋復習', decks: ['p1'] },
-  '2026-12-20': { label: '今週の復習', decks: ['p2'] },
+  '2026-12-16': { label: '推理・規則・仲間', decks: ['p4'] },
+  '2026-12-17': { label: '図形・迷路・左右', decks: ['p3'] },
+  '2026-12-18': { label: 'まとめ指示ゲーム', decks: ['shiji_m'] },
+  '2026-12-19': { label: '✂️ 制作①(おにぎり)', decks: ['seisaku_0'] },
+  '2026-12-20': { label: '🎤 基本面接＋4コマ', decks: ['qa_basic', 'koma'] },
 
   '2026-12-21': { label: '図形・迷路・左右', decks: ['p3'] },
   '2026-12-22': { label: 'お話の記憶②', decks: ['p5_1'] },
-  '2026-12-23': { label: '制作②＋旗揚げ', decks: ['seisaku_1', 'shiji_h'] },
-  '2026-12-24': { label: '規則性・推理', decks: ['p4'] },
-  '2026-12-25': { label: 'サイモン＋面接', decks: ['shiji_s', 'qa_home'] },
-  '2026-12-26': { label: '4コマお話作り', decks: ['koma'] },
-  '2026-12-27': { label: '苦手3分野復習', decks: ['shiji_o', 'qa_moral'] },
+  '2026-12-23': { label: '推理・規則・仲間', decks: ['p4'] },
+  '2026-12-24': { label: '数量(計数・比較)', decks: ['p2'] },
+  '2026-12-25': { label: '旗揚げ＋サイモン', decks: ['shiji_h', 'shiji_s'] },
+  '2026-12-26': { label: '✂️ 制作②(おうち)', decks: ['seisaku_1'] },
+  '2026-12-27': { label: '🎤 家庭面接＋4コマ', decks: ['qa_home', 'koma'] },
 
   '2026-12-28': { label: '数量＋図形', decks: ['p2', 'p3'] },
   '2026-12-29': { label: 'お話の記憶③', decks: ['p5_2'] },
-  '2026-12-30': { label: 'S型制作＋指示', decks: ['seisaku_2', 'shiji_o'] },
-  '2026-12-31': { label: '推理＋道徳面接', decks: ['p4', 'qa_moral'] },
-  '2027-01-01': { label: 'お正月＋4コマ', decks: ['koma'] },
-  '2027-01-02': { label: 'H型制作＋面接', decks: ['seisaku_3', 'qa_basic'] },
-  '2027-01-03': { label: '🏆 自宅ミニ模試①', decks: ['p8'] },
+  '2026-12-30': { label: '推理・規則・仲間', decks: ['p4'] },
+  '2026-12-31': { label: '積み木おつかい指示', decks: ['shiji_o'] },
+  '2027-01-01': { label: 'テスト作法＋数量', decks: ['p1', 'p2'] },
+  '2027-01-02': { label: '✂️ S型制作(メダル)', decks: ['seisaku_2'] },
+  '2027-01-03': { label: '🏆 ミニ模試＋道徳面接', decks: ['p8', 'qa_moral'] },
 
   '2027-01-04': { label: '直前：作法＋数量', decks: ['p1', 'p2'] },
-  '2027-01-05': { label: '直前：お話③', decks: ['p5_2'] },
+  '2027-01-05': { label: '直前：お話の記憶③', decks: ['p5_2'] },
   '2027-01-06': { label: '直前：図形＋推理', decks: ['p3', 'p4'] },
-  '2027-01-07': { label: '直前：指示＋旗揚', decks: ['shiji_h', 'shiji_s'] },
-  '2027-01-08': { label: '直前：面接＋4コマ', decks: ['qa_moral', 'koma'] },
-  '2027-01-09': { label: '前日：ミニ模試', decks: ['p8'] },
+  '2027-01-07': { label: '直前：旗揚げ＋サイモン', decks: ['shiji_h', 'shiji_s'] },
+  '2027-01-08': { label: '直前：おつかい指示', decks: ['shiji_o'] },
+  '2027-01-09': { label: '✂️ H型制作(折紙・箸)', decks: ['seisaku_3'] },
   '2027-01-10': { label: '🎯 1/10 模試本番！', decks: ['p8'], isExam: true }
 };
 
 function getScheduleForDate(dateKey) {
+  if (dateKey < START_DATE_KEY) return null;
   if (SCHEDULE[dateKey]) return SCHEDULE[dateKey];
-  // 登録外の日付は曜日ベースで標準メニューを返す
   const d = new Date(dateKey + 'T00:00:00');
-  const dow = d.getDay();
+  const dow = d.getDay(); // 0=日,1=月...6=土
   const byDow = [
-    { label: '総合ミニ模試', decks: ['p8'] },
+    { label: '🎤 面接＋4コマ', decks: ['qa_moral', 'koma'] },
     { label: '数量＋図形', decks: ['p2', 'p3'] },
     { label: 'お話の記憶①', decks: ['p5_0'] },
-    { label: '制作＋指示', decks: ['seisaku_0', 'shiji_m'] },
     { label: '推理・規則', decks: ['p4'] },
-    { label: '指示＋面接', decks: ['shiji_s', 'qa_basic'] },
-    { label: '4コマお話作り', decks: ['koma'] }
+    { label: 'テスト作法＋数量', decks: ['p1', 'p2'] },
+    { label: '指示ゲーム', decks: ['shiji_h', 'shiji_s'] },
+    { label: '✂️ 制作ワーク', decks: ['seisaku_1'] }
   ];
   return byDow[dow];
 }
 
-// === カレンダー描画 ===
+// === カレンダー描画（月曜始まり・12/14開始） ===
 let calYear = NOW.getFullYear();
-let calMonth = NOW.getMonth(); // 0-indexed
+let calMonth = NOW.getMonth();
 
 function renderCalendar() {
   document.getElementById('calTitle').textContent = `${calYear}年 ${calMonth + 1}月`;
   const grid = document.getElementById('calGrid');
-  const dows = ['日','月','火','水','木','金','土'];
-  let html = dows.map((d, i) => `<div class="cal-dow ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('');
+  const dows = ['月','火','水','木','金','土','日'];
+  let html = dows.map((d, i) => `<div class="cal-dow ${i===5?'sat':i===6?'sun':''}">${d}</div>`).join('');
 
-  const firstDow = new Date(calYear, calMonth, 1).getDay();
+  const firstDow = (new Date(calYear, calMonth, 1).getDay() + 6) % 7; // 月曜=0, 日曜=6
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
   const scores = getStore('ojuken_scores', {});
-  const memos = getStore('ojuken_memos', {});
 
   for (let i = 0; i < firstDow; i++) html += `<div class="cal-cell empty"></div>`;
   for (let day = 1; day <= daysInMonth; day++) {
     const key = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
     const sch = getScheduleForDate(key);
+    if (!sch) {
+      html += `<div class="cal-cell before-start"><div class="cal-day-num"><span>${day}</span></div><div class="cal-task" style="color:#94A3B8">開始前</div></div>`;
+      continue;
+    }
     const sc = scores[key];
-    const hasMemo = !!(memos[key] && memos[key].trim());
     const cls = [
       'cal-cell',
       key === todayKey ? 'today' : '',
@@ -552,7 +616,7 @@ function renderCalendar() {
     }
     html += `
       <div class="${cls}" onclick="startSelectedDate('${key}')">
-        <div class="cal-day-num"><span>${day}</span><span>${hasMemo ? '📝' : ''}</span></div>
+        <div class="cal-day-num"><span>${day}</span></div>
         <div class="cal-task">${sch.label}</div>
         ${scoreHtml}
       </div>
@@ -560,13 +624,23 @@ function renderCalendar() {
   }
   grid.innerHTML = html;
 
-  // 今日のバナー更新
-  const tSch = getScheduleForDate(todayKey);
-  const tSc = scores[todayKey];
-  document.getElementById('todayTitle').textContent = `📅 今日（${todayKey}）のワーク：${tSch.label}`;
-  document.getElementById('todayDesc').textContent = tSc
-    ? `✅ 回答済み（正解率 ${tSc.pct}%：${tSc.correct}/${tSc.total}問）— もう一度チャレンジもできます`
-    : 'タップすると今日やる問題が順番にスタートし、音声で自動読み上げされます';
+  // 上部バナー（12/14以前は12/14スタート案内）
+  const activeKey = todayKey < START_DATE_KEY ? START_DATE_KEY : todayKey;
+  const tSch = getScheduleForDate(activeKey);
+  const tSc = scores[activeKey];
+  const btn = document.getElementById('btnStartToday');
+  btn.setAttribute('onclick', `startSelectedDate('${activeKey}')`);
+  if (todayKey < START_DATE_KEY) {
+    document.getElementById('todayTitle').textContent = `📅 12月14日（月）スタート：${tSch.label}`;
+    document.getElementById('todayDesc').textContent = '平日は準備ゼロのペーパー・指示理解、土日は制作・面接メニューになっています';
+    btn.textContent = '▶ 12/14 のもんだいを ためす';
+  } else {
+    document.getElementById('todayTitle').textContent = `📅 今日（${activeKey}）のワーク：${tSch.label}`;
+    document.getElementById('todayDesc').textContent = tSc
+      ? `✅ 回答済み（正解率 ${tSc.pct}%：${tSc.correct}/${tSc.total}問）— もう一度チャレンジもできます`
+      : 'タップすると今日やる問題が順番にスタートし、音声で自動読み上げされます';
+    btn.textContent = '▶ きょうのもんだいを はじめる';
+  }
 }
 
 function changeMonth(delta) {
@@ -816,6 +890,7 @@ let playedCountThisStep = 0; // 0=未再生, 1=1回再生済, 2=2回再生済
 function showHome() {
   stopAllAudio();
   document.getElementById('view-session').classList.add('hidden');
+  document.getElementById('memoDock').classList.add('hidden');
   document.getElementById('view-home').classList.remove('hidden');
   loadMemoForDate(todayKey);
   renderCalendar();
@@ -845,6 +920,8 @@ function launchDecks(deckKeys) {
   });
   stepIdx = 0;
   stepResults = [];
+  memoStrokesByStep = {};
+  document.getElementById('memoDock').classList.remove('hidden');
   document.getElementById('view-home').classList.add('hidden');
   document.getElementById('view-session').classList.remove('hidden');
   renderStep(true); // 最初の問題も即読み上げ！
@@ -877,6 +954,7 @@ function renderStep(autoPlay=true) {
   document.getElementById('parentPeek').textContent = `【親用】${st.parent}`;
   document.getElementById('parentPeek').classList.add('hidden');
   document.getElementById('gradeBanner').classList.add('hidden');
+  document.getElementById('memoDock').classList.add('hidden');
   document.getElementById('scoreSummary').classList.add('hidden');
   document.getElementById('btnGrade').classList.remove('hidden');
   document.getElementById('btnNext').classList.add('hidden');
@@ -909,12 +987,14 @@ function renderStep(autoPlay=true) {
     if (autoPlay) triggerAutoRead(st.audioKey, st.parent);
   }
   updateReplayButton();
+  redrawMemoForStep(stepIdx);
 }
 
 function triggerAutoRead(audioKey, fallback) {
   playedCountThisStep = 1;
   playVoiceKey(audioKey, fallback);
   updateReplayButton();
+  redrawMemoForStep(stepIdx);
 }
 
 function playStoryOnce() {
@@ -1046,6 +1126,7 @@ function finishSession() {
   document.getElementById('areaPaper').classList.add('hidden');
   document.getElementById('areaOral').classList.add('hidden');
   document.getElementById('gradeBanner').classList.add('hidden');
+  document.getElementById('memoDock').classList.add('hidden');
 
   const sum = document.getElementById('scoreSummary');
   sum.classList.remove('hidden');
@@ -1053,7 +1134,7 @@ function finishSession() {
     <div style="font-size:20px;font-weight:900;color:var(--navy)">🎉 ${sessionTitle} 完了！</div>
     <div class="score-big">${correct} / ${total} もん（${pct}%）</div>
     <div class="lv-badge">${lv}</div>
-    <p style="font-size:13px;color:var(--muted);margin:6px 0 14px;">カレンダーに正解率（${pct}%）を記録しました。下のメモ欄に気づきを残せます。</p>
+    <p style="font-size:13px;color:var(--muted);margin:6px 0 14px;">カレンダーに正解率（${pct}%）を記録しました！</p>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
       <button class="btn btn-primary btn-lg" onclick="showHome()">📅 カレンダーへ もどる</button>
       <button class="btn btn-outline" onclick="startSelectedDate('${sessionDateKey}')">🔁 もういちど</button>
