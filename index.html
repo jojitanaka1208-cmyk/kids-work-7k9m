@@ -263,6 +263,100 @@
     background: #E2E8F0; padding: 4px 10px; border-radius: 999px; font-variant-numeric: tabular-nums;
   }
   .timer-pill.running { background: #FEE2E2; color: var(--rose); }
+  /* === かけ算トレーニング（九九 81もん） === */
+  .kuku-banner {
+    background: linear-gradient(135deg, #FFFBEB, #FEF3C7);
+    border: 2px solid #F59E0B; border-radius: 16px; padding: 12px 16px; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    cursor: pointer; box-shadow: 0 2px 8px rgba(245,158,11,0.14); transition: transform 0.12s;
+  }
+  .kuku-banner:hover { border-color: #D97706; }
+  .kuku-banner:active { transform: scale(0.99); }
+  .kuku-badge {
+    display: inline-block; background: #fff; color: #92400E; border: 1.5px solid #F59E0B;
+    border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 900;
+  }
+  .kuku-rule-box {
+    background: #FFFBEB; border: 2px solid #FDE68A; border-radius: 14px;
+    padding: 12px 16px; margin: 10px auto 14px; max-width: 580px;
+    text-align: left; font-size: 15px; font-weight: 800; color: #92400E; line-height: 1.75;
+  }
+  .kuku-timer-wrap { max-width: 560px; margin: 0 auto 14px; }
+  .kuku-timer-text {
+    font-size: 19px; font-weight: 900; color: var(--emerald); text-align: center;
+    margin-bottom: 6px; font-variant-numeric: tabular-nums;
+  }
+  .kuku-timer-text.warn { color: var(--amber); }
+  .kuku-timer-text.danger { color: var(--rose); }
+  .kuku-timer-bar {
+    width: 100%; height: 14px; background: #E2E8F0; border-radius: 999px; overflow: hidden;
+  }
+  .kuku-timer-fill {
+    height: 100%; width: 100%; background: #10B981; border-radius: 999px;
+    transition: width 0.05s linear, background-color 0.15s;
+  }
+  .kuku-timer-fill.warn { background: #F59E0B; }
+  .kuku-timer-fill.danger { background: #E11D48; }
+  .kuku-card {
+    background: #F8FAFC; border: 3px solid var(--navy); border-radius: 20px;
+    padding: 20px 16px; text-align: center; max-width: 560px; margin: 0 auto 16px;
+  }
+  .kuku-streak-pill {
+    display: inline-block; background: #EFF6FF; color: var(--blue); border: 1.5px solid #BFDBFE;
+    border-radius: 999px; padding: 4px 12px; font-size: 13.5px; font-weight: 900; margin-bottom: 10px;
+  }
+  .kuku-eq {
+    font-size: 52px; font-weight: 900; color: var(--navy); letter-spacing: 3px;
+    margin: 6px 0 4px; font-variant-numeric: tabular-nums;
+  }
+  .kuku-choices {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+    max-width: 560px; margin: 0 auto 14px;
+  }
+  .kuku-choice-btn {
+    background: #fff; border: 3px solid #CBD5E1; border-radius: 18px;
+    padding: 20px 10px; font-size: 36px; font-weight: 900; color: var(--navy);
+    cursor: pointer; transition: transform 0.08s, border-color 0.12s, background 0.12s;
+    font-variant-numeric: tabular-nums; box-shadow: 0 3px 0 #CBD5E1;
+  }
+  .kuku-choice-btn:hover:not(:disabled) { border-color: var(--blue); background: #EFF6FF; }
+  .kuku-choice-btn:active:not(:disabled) { transform: scale(0.97); }
+  .kuku-choice-btn:disabled { cursor: default; }
+  .kuku-choice-btn.is-ok {
+    background: #DCFCE7 !important; border-color: #16A34A !important; color: #166534 !important;
+    box-shadow: 0 3px 0 #16A34A;
+  }
+  .kuku-choice-btn.is-ng {
+    background: #FEE2E2 !important; border-color: #DC2626 !important; color: #991B1B !important;
+    box-shadow: 0 3px 0 #DC2626;
+  }
+  .kuku-fb {
+    max-width: 560px; margin: 0 auto; padding: 12px 16px; border-radius: 14px;
+    font-size: 17px; font-weight: 900; text-align: center; min-height: 50px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .kuku-fb.ok { background: #DCFCE7; color: #166534; border: 2px solid #22C55E; }
+  .kuku-fb.ng { background: #FEE2E2; color: #991B1B; border: 2px solid #EF4444; }
+  .kuku-grid-wrap { overflow-x: auto; margin-top: 14px; -webkit-overflow-scrolling: touch; }
+  table.kuku-grid {
+    border-collapse: separate; border-spacing: 4px; margin: 0 auto; font-size: 11.5px; font-weight: 800;
+  }
+  table.kuku-grid th {
+    background: #E2E8F0; color: var(--navy); padding: 4px 6px; border-radius: 6px; min-width: 44px;
+  }
+  table.kuku-grid td {
+    padding: 5px 4px; border-radius: 7px; text-align: center; min-width: 44px;
+    border: 1.5px solid #CBD5E1; background: #fff; color: #64748B; line-height: 1.2;
+  }
+  table.kuku-grid td.lv1 { background: #EFF6FF; border-color: #60A5FA; color: #1D4ED8; }
+  table.kuku-grid td.lv2 { background: #FEF3C7; border-color: #F59E0B; color: #B45309; }
+  table.kuku-grid td.lv3 { background: #DCFCE7; border-color: #22C55E; color: #166534; }
+  .kuku-legend {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+    font-size: 12px; font-weight: 800; margin-top: 8px; color: var(--muted);
+  }
+  .kuku-legend span { padding: 2px 8px; border-radius: 999px; border: 1.5px solid #CBD5E1; }
+
   .hidden { display: none !important; }
 </style>
 </head>
@@ -275,6 +369,7 @@
     <span id="globalTimer" class="timer-pill">00:00</span>
     <button class="btn btn-outline" style="padding:5px 9px;font-size:12px;" onclick="toggleTimer()">⏱</button>
     <button id="btnParentMode" class="btn btn-outline" style="padding:5px 10px;font-size:12px;" onclick="toggleParentMode()">🔒 親用</button>
+    <button class="btn btn-amber" style="padding:5px 10px;font-size:12px;" onclick="openKuku()">✖ かけ算</button>
     <button class="btn btn-outline" style="padding:5px 10px;font-size:12px;" onclick="showHome()">🏠 ホーム</button>
   </div>
 </header>
@@ -290,6 +385,17 @@
       <div class="hero-stats">
         <span class="stat-chip" id="statTodaySolved">🔥 きょう：0もん</span>
         <span class="stat-chip" id="statCleared">⭐ クリア：0 / 0</span>
+      </div>
+    </div>
+
+    <div class="kuku-banner" onclick="openKuku()">
+      <div>
+        <div style="font-size:16.5px;font-weight:900;color:#92400E;">✖ かけ算トレーニング（九九 81もん・4たく・5びょう）</div>
+        <div style="font-size:12.5px;font-weight:700;color:#B45309;margin-top:2px;">ランダムで 81もん！ 3回 れんぞく せいかい したら つぎから でないよ</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="kuku-badge" id="kukuHomeBadge">🏆 クリア：0 / 81</span>
+        <button type="button" class="btn btn-amber" style="padding:8px 16px;" onclick="event.stopPropagation(); openKuku();">▶ はじめる</button>
       </div>
     </div>
 
@@ -416,6 +522,70 @@
 
     <div id="gradeBanner" class="grade-banner hidden"></div>
     <div id="scoreSummary" class="score-summary hidden"></div>
+  </section>
+
+  <!-- === かけ算トレーニング（九九 81もん） === -->
+  <section id="view-kuku" class="work-panel hidden">
+    <div class="work-top">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:17px;font-weight:900;color:var(--navy);">✖ かけ算トレーニング</span>
+        <span id="kukuProgressBadge" class="q-progress">クリア：0 / 81</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-outline" style="font-size:12.5px;padding:7px 12px;" onclick="showHome()">🏠 ホームへ</button>
+      </div>
+    </div>
+
+    <div id="kukuParentNote" class="parent-peek hidden">🔓 親用モードON：いま といても きろく（れんぞく せいかい）は かわりません。</div>
+
+    <!-- ロビー（スタート・9×9ひょう） -->
+    <div id="kukuLobby" style="text-align:center;">
+      <div class="kuku-rule-box">
+        <div>🎲 <strong>ランダム 81もん</strong>：1×1 から 9×9 まで ランダムで でるよ！</div>
+        <div>⏱ <strong>5びょう いない</strong>：4つの こたえから はやく えらぼう！</div>
+        <div>🏆 <strong>3回 れんぞく クリア</strong>：3回 れんぞく せいかい すると、つぎから でないよ！</div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">
+        <span class="kuku-badge" id="kukuLobbyCleared">🏆 クリア：0 / 81</span>
+        <span class="kuku-badge" id="kukuLobbyRemain" style="border-color:#2563EB;color:#1D4ED8;">🔥 のこり：81 もん</span>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">
+        <button class="btn btn-emerald btn-lg" id="btnKukuStart" style="font-size:19px;padding:14px 32px;" onclick="startKukuSession()">▶ スタート！</button>
+        <button class="btn btn-outline" style="font-size:12.5px;" onclick="resetKukuProgress()">🔄 きろくを リセット（親用）</button>
+      </div>
+      <div style="font-size:14px;font-weight:900;color:var(--navy);margin-top:8px;">📋 九九 クリア ひょう（81もん）</div>
+      <div class="kuku-legend">
+        <span style="background:#fff;">まだ</span>
+        <span style="background:#EFF6FF;border-color:#60A5FA;color:#1D4ED8;">★ 1回</span>
+        <span style="background:#FEF3C7;border-color:#F59E0B;color:#B45309;">★★ 2回</span>
+        <span style="background:#DCFCE7;border-color:#22C55E;color:#166534;">⭕ 3回クリア</span>
+      </div>
+      <div class="kuku-grid-wrap">
+        <table class="kuku-grid" id="kukuGrid"></table>
+      </div>
+    </div>
+
+    <!-- プレイ画面 -->
+    <div id="kukuPlay" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;max-width:560px;margin:0 auto 10px;">
+        <span class="kuku-badge" id="kukuPlayStats">こんかい：0もん せいかい</span>
+        <span class="kuku-badge" id="kukuPlayRemain" style="border-color:#2563EB;color:#1D4ED8;">のこり：81 もん</span>
+        <button class="btn btn-outline" style="padding:6px 12px;font-size:13px;" onclick="finishKukuSession(false)">⏹ おわる</button>
+      </div>
+      <div class="kuku-timer-wrap">
+        <div class="kuku-timer-text" id="kukuTimerText">⏱ あと 5.0 びょう</div>
+        <div class="kuku-timer-bar"><div class="kuku-timer-fill" id="kukuTimerFill"></div></div>
+      </div>
+      <div class="kuku-card">
+        <div class="kuku-streak-pill" id="kukuStreakPill">この もんだい：☆☆☆（あと 3回）</div>
+        <div class="kuku-eq" id="kukuEq">2 × 3 ＝ ？</div>
+      </div>
+      <div class="kuku-choices" id="kukuChoices"></div>
+      <div class="kuku-fb hidden" id="kukuFb"></div>
+    </div>
+
+    <!-- 結果画面 -->
+    <div id="kukuResult" class="score-summary hidden"></div>
   </section>
 </main>
 
@@ -586,6 +756,7 @@ function updateParentModeUI() {
   }
   updateReplayButton();
   if (!document.getElementById('view-home').classList.contains('hidden')) renderMatrix();
+  if (!document.getElementById('view-kuku').classList.contains('hidden')) updateKukuParentUI();
 }
 function openPinModal(afterFn) {
   pinBuffer=''; pendingParentAction=afterFn||null;
@@ -1403,11 +1574,12 @@ let activeCellId = '', activeRowIdx = 0, activeColIdx = 0;
 let sessionTitle = '', sessionSteps = [], stepIdx = 0, stepResults = [], currentMeta = null, gradedThisStep = false, playedCountThisStep = 0;
 
 function showHome() {
-  stopAllAudio(); resetRecUI();
+  stopAllAudio(); resetRecUI(); stopKukuTimers();
   document.getElementById('view-session').classList.add('hidden');
+  document.getElementById('view-kuku').classList.add('hidden');
   document.getElementById('memoDock').classList.add('hidden');
   document.getElementById('view-home').classList.remove('hidden');
-  renderMatrix(); updateTicketUI();
+  renderMatrix(); updateTicketUI(); updateKukuHomeBadge();
   window.scrollTo(0, 0);
 }
 
@@ -1417,6 +1589,8 @@ function startMatrixCell(rIdx, cIdx) {
   if (row.sundayOnly && !isSunday && !isParentMode) return;
   const mScores = getStore('ojuken_matrix_scores', {});
   if (!isParentMode && isPerfectCleared(mScores[cell.id])) return;
+  stopKukuTimers();
+  document.getElementById('view-kuku').classList.add('hidden');
   activeRowIdx = rIdx; activeColIdx = cIdx; activeCellId = cell.id;
   sessionTitle = `${row.genre}：${cell.name}`;
   sessionSteps = [];
@@ -1676,6 +1850,331 @@ function finishSession() {
     </div>
   `;
   playVoiceKey('fb_done', 'おつかれさま！さいごまで よく がんばったね！');
+}
+
+// === かけ算トレーニング（九九 81もん・4択・5秒・3回連続クリアで卒業） ===
+const KUKU_STORE_KEY = 'ojuken_kuku_progress';
+const KUKU_TIME_MS = 5000;
+const KUKU_TARGET_STREAK = 3;
+let kukuTimerId = null, kukuNextTimerId = null, kukuDeadline = 0;
+let kukuCurrent = null, kukuLastKey = '', kukuAnswered = false;
+let kukuSessionAsked = 0, kukuSessionCorrect = 0, kukuSessionNewlyCleared = 0;
+
+function getKukuProgress() { return getStore(KUKU_STORE_KEY, {}); }
+function saveKukuProgress(map) { setStore(KUKU_STORE_KEY, map); }
+
+function getKukuPool(map) {
+  const pool = [];
+  for (let a = 1; a <= 9; a++) {
+    for (let b = 1; b <= 9; b++) {
+      const key = `${a}x${b}`;
+      const streak = Number(map[key] || 0);
+      if (streak < KUKU_TARGET_STREAK) pool.push({ a, b, key, streak });
+    }
+  }
+  return pool;
+}
+
+function countKukuCleared(map) {
+  let cleared = 0;
+  for (let a = 1; a <= 9; a++) {
+    for (let b = 1; b <= 9; b++) {
+      if (Number(map[`${a}x${b}`] || 0) >= KUKU_TARGET_STREAK) cleared++;
+    }
+  }
+  return cleared;
+}
+
+function stopKukuTimers() {
+  if (kukuTimerId) { clearInterval(kukuTimerId); kukuTimerId = null; }
+  if (kukuNextTimerId) { clearTimeout(kukuNextTimerId); kukuNextTimerId = null; }
+}
+
+function updateKukuHomeBadge() {
+  const el = document.getElementById('kukuHomeBadge');
+  if (!el) return;
+  const cleared = countKukuCleared(getKukuProgress());
+  el.textContent = cleared >= 81 ? '🎉 81 / 81 クリア！' : `🏆 クリア：${cleared} / 81`;
+}
+
+function updateKukuParentUI() {
+  const note = document.getElementById('kukuParentNote');
+  if (note) note.classList.toggle('hidden', !isParentMode);
+}
+
+function renderKukuLobby() {
+  stopKukuTimers();
+  const map = getKukuProgress();
+  const cleared = countKukuCleared(map);
+  const remain = 81 - cleared;
+  document.getElementById('kukuProgressBadge').textContent = `クリア：${cleared} / 81`;
+  document.getElementById('kukuLobbyCleared').textContent = `🏆 クリア：${cleared} / 81`;
+  document.getElementById('kukuLobbyRemain').textContent = `🔥 のこり：${remain} もん`;
+  const btn = document.getElementById('btnKukuStart');
+  if (remain === 0) {
+    btn.disabled = true;
+    btn.textContent = '🎉 81もん ぜんぶ クリア！';
+  } else {
+    btn.disabled = false;
+    btn.textContent = '▶ スタート！';
+  }
+  let html = '<thead><tr><th>×</th>';
+  for (let b = 1; b <= 9; b++) html += `<th>${b}</th>`;
+  html += '</tr></thead><tbody>';
+  for (let a = 1; a <= 9; a++) {
+    html += `<tr><th>${a}</th>`;
+    for (let b = 1; b <= 9; b++) {
+      const st = Math.min(KUKU_TARGET_STREAK, Number(map[`${a}x${b}`] || 0));
+      const cls = st >= 3 ? 'lv3' : (st === 2 ? 'lv2' : (st === 1 ? 'lv1' : ''));
+      const mark = st >= 3 ? '⭕' : (st === 2 ? '★★' : (st === 1 ? '★' : '・'));
+      html += `<td class="${cls}"><div>${a}×${b}</div><div>${mark}</div></td>`;
+    }
+    html += '</tr>';
+  }
+  html += '</tbody>';
+  document.getElementById('kukuGrid').innerHTML = html;
+  document.getElementById('kukuLobby').classList.remove('hidden');
+  document.getElementById('kukuPlay').classList.add('hidden');
+  document.getElementById('kukuResult').classList.add('hidden');
+  updateKukuParentUI();
+  updateKukuHomeBadge();
+}
+
+function openKuku() {
+  stopAllAudio(); resetRecUI(); stopKukuTimers();
+  document.getElementById('view-home').classList.add('hidden');
+  document.getElementById('view-session').classList.add('hidden');
+  document.getElementById('memoDock').classList.add('hidden');
+  document.getElementById('view-kuku').classList.remove('hidden');
+  renderKukuLobby();
+  window.scrollTo(0, 0);
+}
+
+function shuffleArr(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function makeKukuChoices(a, b) {
+  const ans = a * b;
+  const near = new Set();
+  const candidates = [
+    a * (b + 1), a * (b - 1), (a + 1) * b, (a - 1) * b,
+    a * (b + 2), a * (b - 2), (a + 2) * b, (a - 2) * b,
+    ans + 1, ans - 1, ans + 2, ans - 2, ans + 10, ans - 10,
+    ans + 3, ans - 3
+  ];
+  candidates.forEach(v => {
+    if (v >= 1 && v <= 99 && v !== ans) near.add(v);
+  });
+  const picked = shuffleArr(Array.from(near)).slice(0, 3);
+  while (picked.length < 3) {
+    const r = Math.floor(Math.random() * 81) + 1;
+    if (r !== ans && !picked.includes(r)) picked.push(r);
+  }
+  return shuffleArr([ans, ...picked]);
+}
+
+function startKukuSession() {
+  const pool = getKukuPool(getKukuProgress());
+  if (pool.length === 0) { renderKukuLobby(); return; }
+  kukuSessionAsked = 0; kukuSessionCorrect = 0; kukuSessionNewlyCleared = 0;
+  kukuLastKey = '';
+  document.getElementById('kukuLobby').classList.add('hidden');
+  document.getElementById('kukuResult').classList.add('hidden');
+  document.getElementById('kukuPlay').classList.remove('hidden');
+  nextKukuQuestion();
+}
+
+function nextKukuQuestion() {
+  stopKukuTimers();
+  const map = getKukuProgress();
+  const pool = getKukuPool(map);
+  const cleared = 81 - pool.length;
+  document.getElementById('kukuProgressBadge').textContent = `クリア：${cleared} / 81`;
+  document.getElementById('kukuPlayRemain').textContent = `のこり：${pool.length} もん`;
+  document.getElementById('kukuPlayStats').textContent = `こんかい：${kukuSessionCorrect}もん せいかい`;
+  if (pool.length === 0) { finishKukuSession(true); return; }
+
+  const filtered = pool.length > 1 ? pool.filter(x => x.key !== kukuLastKey) : pool;
+  kukuCurrent = filtered[Math.floor(Math.random() * filtered.length)];
+  kukuLastKey = kukuCurrent.key;
+  kukuAnswered = false;
+
+  const st = kukuCurrent.streak;
+  const stars = '★'.repeat(st) + '☆'.repeat(KUKU_TARGET_STREAK - st);
+  const leftCnt = KUKU_TARGET_STREAK - st;
+  document.getElementById('kukuStreakPill').textContent =
+    leftCnt === 1 ? `この もんだい：${stars}（つぎで クリア！）` : `この もんだい：${stars}（あと ${leftCnt}回で クリア）`;
+  document.getElementById('kukuEq').textContent = `${kukuCurrent.a} × ${kukuCurrent.b} ＝ ？`;
+
+  const choices = makeKukuChoices(kukuCurrent.a, kukuCurrent.b);
+  const wrap = document.getElementById('kukuChoices');
+  wrap.innerHTML = '';
+  choices.forEach((val, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'kuku-choice-btn';
+    btn.dataset.val = String(val);
+    btn.textContent = String(val);
+    btn.onclick = () => answerKuku(val, idx);
+    wrap.appendChild(btn);
+  });
+
+  const fb = document.getElementById('kukuFb');
+  fb.classList.add('hidden');
+  fb.classList.remove('ok', 'ng');
+
+  kukuDeadline = Date.now() + KUKU_TIME_MS;
+  updateKukuTimerUI();
+  kukuTimerId = setInterval(() => {
+    const rem = kukuDeadline - Date.now();
+    if (rem <= 0) {
+      updateKukuTimerUI(0);
+      timeoutKuku();
+    } else {
+      updateKukuTimerUI(rem);
+    }
+  }, 50);
+}
+
+function updateKukuTimerUI(remMs = KUKU_TIME_MS) {
+  const clamped = Math.max(0, Math.min(KUKU_TIME_MS, remMs));
+  const sec = (clamped / 1000).toFixed(1);
+  const pct = (clamped / KUKU_TIME_MS) * 100;
+  const txt = document.getElementById('kukuTimerText');
+  const fill = document.getElementById('kukuTimerFill');
+  txt.textContent = `⏱ あと ${sec} びょう`;
+  fill.style.width = `${pct}%`;
+  txt.classList.remove('warn', 'danger');
+  fill.classList.remove('warn', 'danger');
+  if (clamped <= 1500) { txt.classList.add('danger'); fill.classList.add('danger'); }
+  else if (clamped <= 2800) { txt.classList.add('warn'); fill.classList.add('warn'); }
+}
+
+function answerKuku(val, btnIdx) {
+  if (kukuAnswered || !kukuCurrent) return;
+  kukuAnswered = true;
+  stopKukuTimers();
+  kukuSessionAsked++;
+
+  const ans = kukuCurrent.a * kukuCurrent.b;
+  const isOk = (val === ans);
+  const btns = document.querySelectorAll('#kukuChoices .kuku-choice-btn');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (Number(b.dataset.val) === ans) b.classList.add('is-ok');
+    else if (i === btnIdx && !isOk) b.classList.add('is-ng');
+  });
+
+  const map = getKukuProgress();
+  let nextStreak = Number(map[kukuCurrent.key] || 0);
+  let newlyCleared = false;
+  if (isOk) {
+    kukuSessionCorrect++;
+    playTone(true);
+    if (!isParentMode) {
+      nextStreak = Math.min(KUKU_TARGET_STREAK, nextStreak + 1);
+      map[kukuCurrent.key] = nextStreak;
+      saveKukuProgress(map);
+      if (nextStreak >= KUKU_TARGET_STREAK) { newlyCleared = true; kukuSessionNewlyCleared++; }
+    }
+  } else {
+    playTone(false);
+    if (!isParentMode) {
+      nextStreak = 0;
+      map[kukuCurrent.key] = 0;
+      saveKukuProgress(map);
+    }
+  }
+
+  const fb = document.getElementById('kukuFb');
+  fb.classList.remove('hidden', 'ok', 'ng');
+  if (isOk) {
+    fb.classList.add('ok');
+    if (newlyCleared) fb.textContent = '🏆 3回 れんぞく クリア！ つぎから でないよ！';
+    else if (isParentMode) fb.textContent = '⭕ せいかい！（親用モード）';
+    else fb.textContent = `⭕ せいかい！ ${'★'.repeat(nextStreak)} ${nextStreak}回 れんぞく！`;
+  } else {
+    fb.classList.add('ng');
+    fb.textContent = `❌ おしい！ こたえは ${ans} だよ（もういちど 0回から！）`;
+  }
+
+  const cleared = countKukuCleared(map);
+  document.getElementById('kukuProgressBadge').textContent = `クリア：${cleared} / 81`;
+  document.getElementById('kukuPlayRemain').textContent = `のこり：${81 - cleared} もん`;
+  document.getElementById('kukuPlayStats').textContent = `こんかい：${kukuSessionCorrect}もん せいかい`;
+  updateKukuHomeBadge();
+
+  const delay = isOk ? (newlyCleared ? 1200 : 800) : 1400;
+  kukuNextTimerId = setTimeout(() => nextKukuQuestion(), delay);
+}
+
+function timeoutKuku() {
+  if (kukuAnswered || !kukuCurrent) return;
+  kukuAnswered = true;
+  stopKukuTimers();
+  kukuSessionAsked++;
+  playTone(false);
+
+  const ans = kukuCurrent.a * kukuCurrent.b;
+  document.querySelectorAll('#kukuChoices .kuku-choice-btn').forEach(b => {
+    b.disabled = true;
+    if (Number(b.dataset.val) === ans) b.classList.add('is-ok');
+  });
+
+  if (!isParentMode) {
+    const map = getKukuProgress();
+    map[kukuCurrent.key] = 0;
+    saveKukuProgress(map);
+  }
+
+  const fb = document.getElementById('kukuFb');
+  fb.classList.remove('hidden', 'ok', 'ng');
+  fb.classList.add('ng');
+  fb.textContent = `⏰ じかんぎれ！ こたえは ${ans} だよ（5びょう いないに こたえよう！）`;
+
+  kukuNextTimerId = setTimeout(() => nextKukuQuestion(), 1450);
+}
+
+function finishKukuSession(allCleared) {
+  stopKukuTimers();
+  document.getElementById('kukuPlay').classList.add('hidden');
+  document.getElementById('kukuLobby').classList.add('hidden');
+  const map = getKukuProgress();
+  const cleared = countKukuCleared(map);
+  const remain = 81 - cleared;
+  const pct = kukuSessionAsked > 0 ? Math.round((kukuSessionCorrect / kukuSessionAsked) * 100) : 0;
+  const res = document.getElementById('kukuResult');
+  res.classList.remove('hidden');
+  res.innerHTML = `
+    <div style="font-size:22px;font-weight:900;color:var(--navy);">
+      ${allCleared ? '🎉 81もん ぜんぶ クリア！ すごいね！' : '✖ かけ算トレーニング おつかれさま！'}
+    </div>
+    <div class="score-big">${kukuSessionCorrect} / ${kukuSessionAsked} もん（${pct}%）</div>
+    <div class="lv-badge">🏆 クリア：${cleared} / 81（あたらしく +${kukuSessionNewlyCleared}）</div>
+    <p style="font-size:13.5px;color:var(--muted);margin:6px 0 16px;">
+      ${isParentMode ? '🔓 親用モードなので きろく していないよ！' : (remain === 0 ? '九九 81もん ぜんぶ 3回 れんぞく クリア！' : `のこり ${remain} もん！ つぎも がんばろう！`)}
+    </p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      ${remain > 0 ? '<button class="btn btn-emerald btn-lg" onclick="startKukuSession()">▶ つづける</button>' : ''}
+      <button class="btn btn-primary btn-lg" onclick="renderKukuLobby()">📋 九九ひょうを みる</button>
+      <button class="btn btn-outline btn-lg" onclick="showHome()">🏠 ホームへ もどる</button>
+    </div>
+  `;
+  if (allCleared) playVoiceKey('fb_done', 'ぜんぶ クリア！すごいね！');
+  updateKukuHomeBadge();
+}
+
+function resetKukuProgress() {
+  if (!isParentMode) { openPinModal(() => resetKukuProgress()); return; }
+  if (!confirm('かけ算 81もんの きろくを ぜんぶ リセット しますか？')) return;
+  saveKukuProgress({});
+  renderKukuLobby();
 }
 
 showHome();
