@@ -966,8 +966,14 @@
     <!-- ロビー -->
     <div id="engLobby" style="text-align:center;">
       <div class="kuku-rule-box" style="background:#F0F9FF;border-color:#BAE6FD;color:#075985;">
-        <div>👂 <strong>STEP1 きく</strong> → 🎤 <strong>STEP2 いう</strong> → 📖 <strong>STEP3 よむ</strong> → 🔤 <strong>STEP4 カードでうつ</strong> → ⌨ <strong>STEP5 うつ</strong></div>
-        <div>🌟 <strong>きょうの 25もん</strong>：あたらしい ことば 5ご＋ふくしゅう 20ご を じどうで だすよ！</div>
+        <div>🌟 <strong>あたらしい 5ご</strong>：フラッシュ → 👂STEP1 きく → 🎤STEP2 まねていう まで じどうで すすむよ！</div>
+        <div>🔁 <strong>ふくしゅう（さいだい20ご）</strong>：わすれそうな ころに じどうで でて、つぎの STEP へ アップ！</div>
+      </div>
+      <div style="font-size:13px;font-weight:900;color:var(--navy);margin-bottom:6px;">じどうコースで すすむ ステップ（いつでも かえられるよ）</div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;" id="engMaxStepTabs">
+        <button type="button" class="m100-op-btn" style="padding:8px 14px;font-size:13px;" data-max="2" onclick="setEngMaxStep(2)">🌱 STEP 1〜2（きく・いう）</button>
+        <button type="button" class="m100-op-btn" style="padding:8px 14px;font-size:13px;" data-max="3" onclick="setEngMaxStep(3)">🌿 STEP 1〜3（よむ まで）</button>
+        <button type="button" class="m100-op-btn" style="padding:8px 14px;font-size:13px;" data-max="5" onclick="setEngMaxStep(5)">🌳 STEP 1〜5（うつ まで）</button>
       </div>
       <div class="eng-step-bars" id="engStepBars"></div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0;">
@@ -3543,6 +3549,7 @@ function resetKanjiProgress() {
 
 // === えいご トレーニング（68語・5ステップ：1きく→2まねていう→3よむ→4カードでうつ→5うつ＋SRS） ===
 const ENG_STORE_KEY = 'ojuken_eng_state';
+const ENG_MAX_STEP_KEY = 'ojuken_eng_max_step';
 const ENG_SRS_DAYS = [1, 3, 7, 14, 30];
 const ENG_STEP_FLOW = [1, 2, 3, 4, 5]; // 1:聞く → 2:まねて言う → 3:読む → 4:カードで打つ → 5:カードなしで打つ
 const ENG_STEP_LABELS = {
@@ -3552,6 +3559,8 @@ const ENG_STEP_LABELS = {
   4: 'STEP 4：🔤 カードを みて タイピング',
   5: 'STEP 5：⌨ カードなしで タイピング'
 };
+function getEngMaxStep() { return Number(getStore(ENG_MAX_STEP_KEY, 2)) || 2; }
+function setEngMaxStep(v) { setStore(ENG_MAX_STEP_KEY, v); renderEngLobby(); }
 
 // [id, word, ja, imgKeyOrNull, drawKindOrNull, drawArg]
 const ENG_WORDS = [
@@ -3794,7 +3803,11 @@ function renderEngLobby() {
   document.getElementById('engHeaderBadge').textContent = `おぼえた：${st.learned} / ${st.total}`;
   const dueCnt = ENG_WORDS.filter(w => state[w[0]] && (!state[w[0]].nextReview || state[w[0]].nextReview <= todayKey)).length;
   const newCnt = Math.min(5, ENG_WORDS.filter(w => !state[w[0]]).length);
-  document.getElementById('btnEngDaily').textContent = `▶ きょうの れんしゅう（あたらしい ${newCnt} ＋ ふくしゅう ${Math.min(20, dueCnt)}）`;
+  const maxSt = getEngMaxStep();
+  document.querySelectorAll('#engMaxStepTabs button').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.max) === maxSt);
+  });
+  document.getElementById('btnEngDaily').textContent = `▶ きょうの れんしゅう（あたらしい ${newCnt}ご ＋ ふくしゅう ${Math.min(20, dueCnt)}ご）`;
 
   const bars = [
     { icon:'👂', name:'STEP1 きく', val:st.s1, col:'#0284C7' },
@@ -3819,6 +3832,7 @@ function renderEngLobby() {
 function startEngDaily() {
   engForceStep = 0;
   const state = getEngState();
+  const maxSt = getEngMaxStep();
   const due = ENG_WORDS.filter(w => state[w[0]] && (!state[w[0]].nextReview || state[w[0]].nextReview <= todayKey));
   const unseen = ENG_WORDS.filter(w => !state[w[0]]);
   const newWords = unseen.slice(0, 5);
@@ -3828,16 +3842,21 @@ function startEngDaily() {
     reviews = reviews.concat(extras);
   }
   const items = [];
-  newWords.forEach(w => items.push({ w, step: ENG_STEP_FLOW[0], isNew: true }));
+  // ① 新出5語は STEP 1（きく）→ STEP 2（まねていう）の順に自動遷移！
+  shuffleArr(newWords).forEach(w => items.push({ w, step: 1, tag: 'あたらしい 5ご', isNew: true }));
+  shuffleArr(newWords).forEach(w => items.push({ w, step: 2, tag: 'あたらしい 5ご', isNew: true }));
+  // ② 続けて復習（最大20語）を各単語の到達STEP（上限 maxSt）で出題！
   reviews.forEach(w => {
     const rec = state[w[0]] || { flowIdx: 0 };
-    const fIdx = Math.min(ENG_STEP_FLOW.length - 1, rec.flowIdx || 0);
-    items.push({ w, step: ENG_STEP_FLOW[fIdx], isNew: false });
+    const nextStep = Math.min(maxSt, Math.max(1, (rec.flowIdx || 0) + 1));
+    // すでに上限STEP到達済みの語は 1..maxSt の範囲で復習
+    const chosenStep = (rec.flowIdx || 0) >= maxSt ? (Math.random() < 0.5 ? maxSt : Math.max(1, maxSt - 1)) : nextStep;
+    items.push({ w, step: chosenStep, tag: 'ふくしゅう', isNew: false });
   });
   if (items.length === 0) {
-    shuffleArr(ENG_WORDS).slice(0, 15).forEach(w => items.push({ w, step: 1, isNew: false }));
+    shuffleArr(ENG_WORDS).slice(0, 15).forEach(w => items.push({ w, step: 1, tag: 'ふくしゅう', isNew: false }));
   }
-  engQueue = shuffleArr(items);
+  engQueue = items;
   engQIdx = 0; engSessOk = 0; engSessTotal = engQueue.length;
 
   if (newWords.length > 0) {
@@ -3883,20 +3902,18 @@ function beginEngQuiz() {
   renderEngQuestion();
 }
 
-function recordEngOutcome(wordId, ok) {
+function recordEngOutcome(wordId, ok, stepDone=1) {
   if (isParentMode) return;
   const state = getEngState();
   const cur = state[wordId] || { flowIdx: 0, srsIdx: 0, nextReview: todayKey };
   if (ok) {
+    cur.flowIdx = Math.max(cur.flowIdx || 0, Math.min(ENG_STEP_FLOW.length, stepDone));
     if (!engForceStep) {
-      cur.flowIdx = Math.min(ENG_STEP_FLOW.length, (cur.flowIdx || 0) + 1);
       const days = ENG_SRS_DAYS[Math.min(ENG_SRS_DAYS.length - 1, cur.srsIdx || 0)];
       cur.srsIdx = Math.min(ENG_SRS_DAYS.length - 1, (cur.srsIdx || 0) + 1);
       cur.nextReview = addDaysToKey(todayKey, days);
-    } else {
-      const fPos = ENG_STEP_FLOW.indexOf(engForceStep);
-      if (fPos >= 0 && (cur.flowIdx || 0) <= fPos) cur.flowIdx = fPos + 1;
-      if (!cur.nextReview) cur.nextReview = addDaysToKey(todayKey, 1);
+    } else if (!cur.nextReview) {
+      cur.nextReview = addDaysToKey(todayKey, 1);
     }
   } else {
     cur.srsIdx = 0;
@@ -3913,7 +3930,7 @@ function renderEngQuestion() {
   const w = item.w, step = item.step;
   engAnswered = false; engTypeBuf = ''; engActiveTyping = (step === 4 || step === 5); engTiles = [];
 
-  document.getElementById('engPlayStep').textContent = ENG_STEP_LABELS[step];
+  document.getElementById('engPlayStep').textContent = (item.tag ? `【${item.tag}】` : '') + ENG_STEP_LABELS[step];
   document.getElementById('engPlayProg').textContent = `${engQIdx + 1} / ${engQueue.length}`;
   const fb = document.getElementById('engFb');
   fb.classList.add('hidden'); fb.classList.remove('ok', 'ng');
@@ -4001,7 +4018,7 @@ function answerEngPic(pickedId, btnIdx) {
   });
   playTone(isOk);
   if (isOk) { engSessOk++; speakEngWord(w[1], false); }
-  recordEngOutcome(w[0], isOk);
+  recordEngOutcome(w[0], isOk, item.step);
   const fb = document.getElementById('engFb');
   fb.classList.remove('hidden', 'ok', 'ng');
   fb.classList.add(isOk ? 'ok' : 'ng');
@@ -4070,10 +4087,10 @@ function playEngSelfVoice() {
 function completeEngSpeak() {
   if (engAnswered) return;
   engAnswered = true;
-  const w = engQueue[engQIdx].w;
+  const item = engQueue[engQIdx], w = item.w;
   engSessOk++;
   playTone(true);
-  recordEngOutcome(w[0], true);
+  recordEngOutcome(w[0], true, item.step);
   engQIdx++;
   renderEngQuestion();
 }
@@ -4124,7 +4141,7 @@ function engTypeKey(ch, specificTileIdx=-1) {
     if (engTypeBuf === target) {
       engAnswered = true; engActiveTyping = false;
       engSessOk++; playTone(true); speakEngWord(w[1], false);
-      recordEngOutcome(w[0], true);
+      recordEngOutcome(w[0], true, item.step);
       const fb = document.getElementById('engFb');
       fb.classList.remove('hidden', 'ok', 'ng'); fb.classList.add('ok');
       fb.textContent = `⭕ すごい！ ${w[1]}（${w[2]}）うてたね！`;
