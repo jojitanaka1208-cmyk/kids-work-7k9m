@@ -356,6 +356,90 @@
   }
   .kuku-legend span { padding: 2px 8px; border-radius: 999px; border: 1.5px solid #CBD5E1; }
 
+  /* === 100ます けいさん（たし算・ひき算・かけ算・わり算＋タイムアタック＋グラフ） === */
+  .m100-banner {
+    background: linear-gradient(135deg, #ECFDF5, #D1FAE5);
+    border: 2px solid #10B981; border-radius: 16px; padding: 12px 16px; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    cursor: pointer; box-shadow: 0 2px 8px rgba(16,185,129,0.14); transition: transform 0.12s;
+  }
+  .m100-banner:hover { border-color: #059669; }
+  .m100-banner:active { transform: scale(0.99); }
+  .m100-badge {
+    display: inline-block; background: #fff; color: #065F46; border: 1.5px solid #10B981;
+    border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 900;
+  }
+  .m100-op-tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    max-width: 560px; margin: 0 auto 14px;
+  }
+  .m100-op-btn {
+    border: 2.5px solid #CBD5E1; background: #fff; color: var(--navy); border-radius: 14px;
+    padding: 10px 6px; font-size: 15px; font-weight: 900; cursor: pointer;
+    transition: transform 0.08s; outline: none;
+  }
+  .m100-op-btn:active { transform: scale(0.97); }
+  .m100-op-btn.active {
+    background: #059669; color: #fff; border-color: #047857;
+    box-shadow: 0 3px 8px rgba(5,150,105,0.28);
+  }
+  .m100-play-wrap { max-width: 540px; margin: 0 auto; }
+  .m100-hud {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: 8px; margin-bottom: 8px;
+  }
+  .m100-clock {
+    font-size: 22px; font-weight: 900; color: #BE123C; background: #FFF1F2;
+    border: 2px solid #FDA4AF; padding: 4px 14px; border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .m100-prompt-pill {
+    text-align: center; font-size: 24px; font-weight: 900; color: var(--navy);
+    background: #EFF6FF; border: 2px solid #93C5FD; border-radius: 14px;
+    padding: 6px 12px; margin-bottom: 8px; font-variant-numeric: tabular-nums;
+  }
+  table.m100-tbl {
+    width: 100%; border-collapse: collapse; table-layout: fixed;
+    background: #fff; border: 2.5px solid #334155; margin-bottom: 10px;
+    user-select: none; -webkit-user-select: none;
+  }
+  table.m100-tbl th, table.m100-tbl td {
+    border: 1px solid #94A3B8; text-align: center; height: 32px; padding: 0;
+    font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums;
+  }
+  table.m100-tbl th { background: #E2E8F0; color: var(--navy); }
+  table.m100-tbl th.op-corner { background: #1E3A5F; color: #fff; font-size: 16px; }
+  table.m100-tbl th.hl-hdr { background: #FECDD3 !important; color: #9F1239 !important; }
+  table.m100-tbl td { color: #94A3B8; background: #fff; }
+  table.m100-tbl td.done { color: #065F46; background: #F0FDF4; }
+  table.m100-tbl td.div-hint { color: #CBD5E1; font-size: 11px; font-weight: 700; }
+  table.m100-tbl td.active {
+    background: #FFF1F2 !important; color: #BE123C !important; font-size: 16px;
+    box-shadow: inset 0 0 0 2.5px #E11D48;
+  }
+  table.m100-tbl td.wrong {
+    background: #FEE2E2 !important; color: #DC2626 !important;
+    box-shadow: inset 0 0 0 2.5px #DC2626;
+  }
+  .m100-keypad {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    max-width: 420px; margin: 0 auto; touch-action: manipulation;
+  }
+  .m100-key {
+    background: #fff; border: 2.5px solid #94A3B8; border-radius: 14px;
+    padding: 14px 6px; font-size: 26px; font-weight: 900; color: var(--navy);
+    cursor: pointer; box-shadow: 0 3px 0 #CBD5E1; outline: none;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  }
+  .m100-key:active { transform: translateY(2px); box-shadow: 0 1px 0 #CBD5E1; background: #EFF6FF; }
+  .m100-key.zero { grid-column: span 2; }
+  .m100-key.del { background: #FFF1F2; border-color: #FDA4AF; color: #BE123C; font-size: 18px; }
+  .m100-graph-card {
+    background: #F8FAFC; border: 2px solid #CBD5E1; border-radius: 16px;
+    padding: 12px 14px; margin: 14px auto 0; max-width: 620px; text-align: center;
+  }
+  canvas.m100-graph { display: block; width: 100%; height: auto; background: #fff; border-radius: 10px; border: 1px solid #E2E8F0; }
+
   .hidden { display: none !important; }
 </style>
 </head>
@@ -369,6 +453,7 @@
     <button class="btn btn-outline" style="padding:5px 9px;font-size:12px;" onclick="toggleTimer()">⏱</button>
     <button id="btnParentMode" class="btn btn-outline" style="padding:5px 10px;font-size:12px;" onclick="toggleParentMode()">🔒 親用</button>
     <button class="btn btn-amber" style="padding:5px 10px;font-size:12px;" onclick="openKuku()">✖ かけ算</button>
+    <button class="btn btn-emerald" style="padding:5px 10px;font-size:12px;" onclick="openM100()">💯 100ます</button>
     <button class="btn btn-outline" style="padding:5px 10px;font-size:12px;" onclick="showHome()">🏠 ホーム</button>
   </div>
 </header>
@@ -395,6 +480,17 @@
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span class="kuku-badge" id="kukuHomeBadge">🏆 クリア：0 / 81</span>
         <button type="button" class="btn btn-amber" style="padding:8px 16px;" onclick="event.stopPropagation(); openKuku();">▶ はじめる</button>
+      </div>
+    </div>
+
+    <div class="m100-banner" onclick="openM100()">
+      <div>
+        <div style="font-size:16.5px;font-weight:900;color:#065F46;">💯 100ます けいさん（たし算・ひき算・かけ算・わり算）</div>
+        <div style="font-size:12.5px;font-weight:700;color:#047857;margin-top:2px;">でんたくボタンで 100もん タイムアタック！ じかんの グラフも みられるよ</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="m100-badge" id="m100HomeBadge">⏱ チャレンジしてみよう！</span>
+        <button type="button" class="btn btn-emerald" style="padding:8px 16px;" onclick="event.stopPropagation(); openM100();">▶ はじめる</button>
       </div>
     </div>
 
@@ -586,6 +682,74 @@
     <!-- 結果画面 -->
     <div id="kukuResult" class="score-summary hidden"></div>
   </section>
+
+  <!-- === 100ます けいさん === -->
+  <section id="view-m100" class="work-panel hidden">
+    <div class="work-top">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:17px;font-weight:900;color:var(--navy);">💯 100ます けいさん</span>
+        <span id="m100ModeBadge" class="q-progress">＋ たし算</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-outline" style="font-size:12.5px;padding:7px 12px;" onclick="showHome()">🏠 ホームへ</button>
+      </div>
+    </div>
+
+    <div id="m100ParentNote" class="parent-peek hidden">🔓 親用モードON：いま クリアしても タイムきろく（グラフ）には のこりません。</div>
+
+    <!-- ロビー（モード選択・スタート・タイムグラフ） -->
+    <div id="m100Lobby" style="text-align:center;">
+      <div style="font-size:14px;font-weight:900;color:var(--navy);margin-bottom:8px;">どれに チャレンジ する？</div>
+      <div class="m100-op-tabs">
+        <button type="button" class="m100-op-btn active" data-op="add" onclick="selectM100Op('add')">＋ たし算</button>
+        <button type="button" class="m100-op-btn" data-op="sub" onclick="selectM100Op('sub')">－ ひき算</button>
+        <button type="button" class="m100-op-btn" data-op="mul" onclick="selectM100Op('mul')">× かけ算</button>
+        <button type="button" class="m100-op-btn" data-op="div" onclick="selectM100Op('div')">÷ わり算</button>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">
+        <span class="m100-badge" id="m100BestBadge">🏆 ベスト：まだ</span>
+        <span class="m100-badge" id="m100CountBadge" style="border-color:#2563EB;color:#1D4ED8;">📊 きろく：0回</span>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="btn btn-emerald btn-lg" style="font-size:19px;padding:14px 34px;" onclick="startM100Game()">▶ タイムアタック スタート！</button>
+        <button class="btn btn-outline" style="font-size:12.5px;" onclick="resetM100History()">🔄 きろくを リセット（親用）</button>
+      </div>
+      <div class="m100-graph-card">
+        <div style="font-size:14px;font-weight:900;color:var(--navy);margin-bottom:8px;" id="m100GraphTitle">📈 タイムの グラフ（＋ たし算）</div>
+        <canvas id="m100GraphCanvas" class="m100-graph" width="600" height="230"></canvas>
+      </div>
+    </div>
+
+    <!-- プレイ画面 -->
+    <div id="m100Play" class="hidden">
+      <div class="m100-play-wrap">
+        <div class="m100-hud">
+          <span class="m100-clock" id="m100Clock">⏱ 00:00.0</span>
+          <span class="m100-badge" id="m100RemainBadge">のこり：100 もん</span>
+          <span class="m100-badge" id="m100MistakeBadge" style="border-color:#F59E0B;color:#92400E;">ミス：0回</span>
+          <button class="btn btn-outline" style="padding:6px 12px;font-size:13px;" onclick="stopM100AndBack()">⏹ やめる</button>
+        </div>
+        <div class="m100-prompt-pill" id="m100Prompt">4 ＋ 7 ＝ ？</div>
+        <table class="m100-tbl" id="m100Table"></table>
+        <div class="m100-keypad">
+          <button type="button" class="m100-key" onclick="m100Key('7')">7</button>
+          <button type="button" class="m100-key" onclick="m100Key('8')">8</button>
+          <button type="button" class="m100-key" onclick="m100Key('9')">9</button>
+          <button type="button" class="m100-key" onclick="m100Key('4')">4</button>
+          <button type="button" class="m100-key" onclick="m100Key('5')">5</button>
+          <button type="button" class="m100-key" onclick="m100Key('6')">6</button>
+          <button type="button" class="m100-key" onclick="m100Key('1')">1</button>
+          <button type="button" class="m100-key" onclick="m100Key('2')">2</button>
+          <button type="button" class="m100-key" onclick="m100Key('3')">3</button>
+          <button type="button" class="m100-key zero" onclick="m100Key('0')">0</button>
+          <button type="button" class="m100-key del" onclick="m100Backspace()">⌫ けす</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 結果画面 -->
+    <div id="m100Result" class="score-summary hidden"></div>
+  </section>
 </main>
 
 <!-- === Apple Pencil 手書きメモ === -->
@@ -756,6 +920,7 @@ function updateParentModeUI() {
   updateReplayButton();
   if (!document.getElementById('view-home').classList.contains('hidden')) renderMatrix();
   if (!document.getElementById('view-kuku').classList.contains('hidden')) updateKukuParentUI();
+  if (!document.getElementById('view-m100').classList.contains('hidden')) updateM100ParentUI();
 }
 function openPinModal(afterFn) {
   pinBuffer=''; pendingParentAction=afterFn||null;
@@ -1889,12 +2054,13 @@ let activeCellId = '', activeRowIdx = 0, activeColIdx = 0;
 let sessionTitle = '', sessionSteps = [], stepIdx = 0, stepResults = [], currentMeta = null, gradedThisStep = false, playedCountThisStep = 0;
 
 function showHome() {
-  stopAllAudio(); resetRecUI(); stopKukuTimers();
+  stopAllAudio(); resetRecUI(); stopKukuTimers(); stopM100Timer();
   document.getElementById('view-session').classList.add('hidden');
   document.getElementById('view-kuku').classList.add('hidden');
+  document.getElementById('view-m100').classList.add('hidden');
   document.getElementById('memoDock').classList.add('hidden');
   document.getElementById('view-home').classList.remove('hidden');
-  renderMatrix(); updateTicketUI(); updateKukuHomeBadge();
+  renderMatrix(); updateTicketUI(); updateKukuHomeBadge(); updateM100HomeBadge();
   window.scrollTo(0, 0);
 }
 
@@ -1904,8 +2070,9 @@ function startMatrixCell(rIdx, cIdx) {
   if (row.weekendOnly && !isWeekend && !isParentMode) return;
   const mScores = getStore('ojuken_matrix_scores', {});
   if (!isParentMode && isPerfectCleared(mScores[cell.id])) return;
-  stopKukuTimers();
+  stopKukuTimers(); stopM100Timer();
   document.getElementById('view-kuku').classList.add('hidden');
+  document.getElementById('view-m100').classList.add('hidden');
   activeRowIdx = rIdx; activeColIdx = cIdx; activeCellId = cell.id;
   sessionTitle = `${row.genre}：${cell.name}`;
   sessionSteps = [];
@@ -2260,9 +2427,10 @@ function renderKukuLobby() {
 }
 
 function openKuku() {
-  stopAllAudio(); resetRecUI(); stopKukuTimers();
+  stopAllAudio(); resetRecUI(); stopKukuTimers(); stopM100Timer();
   document.getElementById('view-home').classList.add('hidden');
   document.getElementById('view-session').classList.add('hidden');
+  document.getElementById('view-m100').classList.add('hidden');
   document.getElementById('memoDock').classList.add('hidden');
   document.getElementById('view-kuku').classList.remove('hidden');
   renderKukuLobby();
@@ -2498,6 +2666,392 @@ function resetKukuProgress() {
   saveKukuProgress({});
   renderKukuLobby();
 }
+
+// === 100ます けいさん（たし算・ひき算・かけ算・わり算＋タイムアタック＋グラフ） ===
+const M100_STORE_KEY = 'ojuken_m100_history';
+const M100_OP_META = {
+  add: { sym: '＋', label: '＋ たし算' },
+  sub: { sym: '－', label: '－ ひき算' },
+  mul: { sym: '×', label: '× かけ算' },
+  div: { sym: '÷', label: '÷ わり算' }
+};
+let m100Op = 'add';
+let m100Cols = [], m100Rows = [], m100Cells = []; // 100 cells: { r, c, a, b, ans, done, val }
+let m100Idx = 0, m100Buf = '', m100Mistakes = 0;
+let m100StartMs = 0, m100TimerId = null, m100Active = false;
+
+function getM100History() { return getStore(M100_STORE_KEY, { add:[], sub:[], mul:[], div:[] }); }
+function saveM100History(h) { setStore(M100_STORE_KEY, h); }
+
+function fmtM100Sec(sec) {
+  const m = Math.floor(sec / 60);
+  const s = (sec % 60).toFixed(1).padStart(4, '0');
+  return `${String(m).padStart(2, '0')}:${s}`;
+}
+
+function stopM100Timer() {
+  if (m100TimerId) { clearInterval(m100TimerId); m100TimerId = null; }
+  m100Active = false;
+}
+
+function updateM100HomeBadge() {
+  const el = document.getElementById('m100HomeBadge');
+  if (!el) return;
+  const h = getM100History();
+  const totalRuns = ['add','sub','mul','div'].reduce((acc, k) => acc + (h[k] ? h[k].length : 0), 0);
+  const curList = h[m100Op] || [];
+  if (curList.length > 0) {
+    const best = Math.min(...curList.map(x => x.sec));
+    el.textContent = `🏆 ${M100_OP_META[m100Op].sym}ベスト ${fmtM100Sec(best)}（${totalRuns}回）`;
+  } else if (totalRuns > 0) {
+    el.textContent = `📊 きろく：${totalRuns}回`;
+  } else {
+    el.textContent = '⏱ チャレンジしてみよう！';
+  }
+}
+
+function updateM100ParentUI() {
+  const note = document.getElementById('m100ParentNote');
+  if (note) note.classList.toggle('hidden', !isParentMode);
+}
+
+function openM100() {
+  stopAllAudio(); resetRecUI(); stopKukuTimers(); stopM100Timer();
+  document.getElementById('view-home').classList.add('hidden');
+  document.getElementById('view-session').classList.add('hidden');
+  document.getElementById('view-kuku').classList.add('hidden');
+  document.getElementById('memoDock').classList.add('hidden');
+  document.getElementById('view-m100').classList.remove('hidden');
+  renderM100Lobby();
+  window.scrollTo(0, 0);
+}
+
+function selectM100Op(op) {
+  m100Op = op;
+  renderM100Lobby();
+}
+
+function renderM100Lobby() {
+  stopM100Timer();
+  const meta = M100_OP_META[m100Op];
+  document.getElementById('m100ModeBadge').textContent = meta.label;
+  document.querySelectorAll('.m100-op-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.op === m100Op);
+  });
+  const list = (getM100History()[m100Op] || []);
+  document.getElementById('m100CountBadge').textContent = `📊 きろく：${list.length}回`;
+  if (list.length > 0) {
+    const best = Math.min(...list.map(x => x.sec));
+    document.getElementById('m100BestBadge').textContent = `🏆 ベスト：${fmtM100Sec(best)}`;
+  } else {
+    document.getElementById('m100BestBadge').textContent = '🏆 ベスト：まだ';
+  }
+  document.getElementById('m100GraphTitle').textContent = `📈 タイムの グラフ（${meta.label}）`;
+  document.getElementById('m100Lobby').classList.remove('hidden');
+  document.getElementById('m100Play').classList.add('hidden');
+  document.getElementById('m100Result').classList.add('hidden');
+  updateM100ParentUI();
+  updateM100HomeBadge();
+  drawM100Graph('m100GraphCanvas', list);
+}
+
+function drawM100Graph(canvasId, list) {
+  const cv = document.getElementById(canvasId);
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, W, H);
+
+  if (!list || list.length === 0) {
+    ctx.fillStyle = '#64748B';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('まだ きろくが ないよ！ 1回 クリアすると グラフが でるよ', W / 2, H / 2);
+    return;
+  }
+
+  const data = list.slice(-15);
+  const padL = 62, padR = 24, padT = 26, padB = 38;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const secs = data.map(d => d.sec);
+  const minS = Math.min(...secs);
+  const maxS = Math.max(...secs);
+  const yMin = Math.max(0, Math.floor((minS * 0.85) / 10) * 10);
+  const yMax = Math.max(yMin + 20, Math.ceil((maxS * 1.12) / 10) * 10);
+
+  // Horizontal grid & Y labels
+  ctx.strokeStyle = '#E2E8F0';
+  ctx.lineWidth = 1.5;
+  ctx.fillStyle = '#64748B';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  const steps = 4;
+  for (let i = 0; i <= steps; i++) {
+    const v = yMin + ((yMax - yMin) * i) / steps;
+    const y = padT + plotH - (plotH * i) / steps;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillText(fmtM100Sec(v), padL - 8, y);
+  }
+
+  // Axes
+  ctx.strokeStyle = '#94A3B8';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB); ctx.stroke();
+
+  const pts = data.map((d, idx) => {
+    const x = data.length === 1 ? padL + plotW / 2 : padL + (plotW * idx) / (data.length - 1);
+    const y = padT + plotH - ((d.sec - yMin) / (yMax - yMin)) * plotH;
+    return { x, y, d };
+  });
+
+  // Polyline
+  if (pts.length >= 2) {
+    ctx.strokeStyle = '#059669';
+    ctx.lineWidth = 3.5;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.stroke();
+  }
+
+  // Points & labels
+  pts.forEach((p, i) => {
+    const isBest = p.d.sec <= minS + 0.01;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, isBest ? 6.5 : 5, 0, Math.PI * 2);
+    ctx.fillStyle = isBest ? '#F59E0B' : '#059669';
+    ctx.fill();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // X date label
+    if (pts.length <= 10 || i === 0 || i === pts.length - 1 || i % 2 === 0) {
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 10.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const dt = (p.d.date || '').slice(5).replace('-', '/');
+      ctx.fillText(dt || `${i + 1}`, p.x, H - padB + 8);
+    }
+
+    // Top value for best & latest
+    if (isBest || i === pts.length - 1) {
+      ctx.fillStyle = isBest ? '#B45309' : '#065F46';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(fmtM100Sec(p.d.sec), p.x, p.y - 9);
+    }
+  });
+}
+
+function startM100Game() {
+  stopM100Timer();
+  const base09 = [0,1,2,3,4,5,6,7,8,9];
+  const base19 = [1,2,3,4,5,6,7,8,9];
+  if (m100Op === 'add' || m100Op === 'mul') {
+    m100Cols = shuffleArr(base09);
+    m100Rows = shuffleArr(base09);
+  } else if (m100Op === 'sub') {
+    m100Cols = shuffleArr(base09);
+    m100Rows = shuffleArr([10,11,12,13,14,15,16,17,18,19]);
+  } else {
+    // div: top header = 10 divisors (1..9 + one extra 2..9)
+    const extraC = Math.floor(Math.random() * 8) + 2;
+    m100Cols = shuffleArr([...base19, extraC]);
+    m100Rows = [1,2,3,4,5,6,7,8,9,10];
+  }
+
+  m100Cells = [];
+  for (let r = 0; r < 10; r++) {
+    const qOrder = shuffleArr([...base19, Math.floor(Math.random() * 9) + 1]);
+    for (let c = 0; c < 10; c++) {
+      let a, b, ans;
+      if (m100Op === 'add') { a = m100Rows[r]; b = m100Cols[c]; ans = a + b; }
+      else if (m100Op === 'sub') { a = m100Rows[r]; b = m100Cols[c]; ans = a - b; }
+      else if (m100Op === 'mul') { a = m100Rows[r]; b = m100Cols[c]; ans = a * b; }
+      else {
+        b = m100Cols[c];
+        const q = qOrder[c];
+        a = q * b;
+        ans = q;
+      }
+      m100Cells.push({ r, c, a, b, ans, done: false, val: '' });
+    }
+  }
+
+  m100Idx = 0; m100Buf = ''; m100Mistakes = 0; m100Active = true;
+  document.getElementById('m100Lobby').classList.add('hidden');
+  document.getElementById('m100Result').classList.add('hidden');
+  document.getElementById('m100Play').classList.remove('hidden');
+
+  buildM100Table();
+  updateM100ActiveUI();
+
+  m100StartMs = Date.now();
+  document.getElementById('m100Clock').textContent = '⏱ 00:00.0';
+  m100TimerId = setInterval(() => {
+    const sec = (Date.now() - m100StartMs) / 1000;
+    document.getElementById('m100Clock').textContent = `⏱ ${fmtM100Sec(sec)}`;
+  }, 100);
+}
+
+function buildM100Table() {
+  const sym = M100_OP_META[m100Op].sym;
+  let html = `<thead><tr><th class="op-corner">${sym}</th>`;
+  for (let c = 0; c < 10; c++) html += `<th id="m100Ch${c}">${m100Cols[c]}</th>`;
+  html += '</tr></thead><tbody>';
+  for (let r = 0; r < 10; r++) {
+    html += `<tr><th id="m100Rh${r}">${m100Op === 'div' ? `${r + 1}` : m100Rows[r]}</th>`;
+    for (let c = 0; c < 10; c++) {
+      const idx = r * 10 + c;
+      const cell = m100Cells[idx];
+      const hint = m100Op === 'div' ? `${cell.a}` : '';
+      const cls = m100Op === 'div' ? 'div-hint' : '';
+      html += `<td id="m100Td${idx}" class="${cls}">${hint}</td>`;
+    }
+    html += '</tr>';
+  }
+  html += '</tbody>';
+  document.getElementById('m100Table').innerHTML = html;
+}
+
+function updateM100ActiveUI() {
+  document.querySelectorAll('#m100Table th.hl-hdr').forEach(el => el.classList.remove('hl-hdr'));
+  document.querySelectorAll('#m100Table td.active').forEach(el => el.classList.remove('active'));
+  document.getElementById('m100RemainBadge').textContent = `のこり：${100 - m100Idx} もん`;
+  document.getElementById('m100MistakeBadge').textContent = `ミス：${m100Mistakes}回`;
+  if (m100Idx >= 100) return;
+  const cell = m100Cells[m100Idx];
+  const sym = M100_OP_META[m100Op].sym;
+  document.getElementById(`m100Rh${cell.r}`).classList.add('hl-hdr');
+  document.getElementById(`m100Ch${cell.c}`).classList.add('hl-hdr');
+  const td = document.getElementById(`m100Td${m100Idx}`);
+  td.classList.remove('div-hint', 'wrong');
+  td.classList.add('active');
+  td.textContent = m100Buf || (m100Op === 'div' ? `${cell.a}` : '');
+  document.getElementById('m100Prompt').textContent = `${cell.a} ${sym} ${cell.b} ＝ ${m100Buf || '？'}`;
+}
+
+function playM100Tick() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = audioCtx.currentTime;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(1046.5, now);
+    g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+    o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.06);
+  } catch(e) {}
+}
+
+function m100Key(d) {
+  if (!m100Active || m100Idx >= 100) return;
+  const cell = m100Cells[m100Idx];
+  const ansStr = String(cell.ans);
+  if (m100Buf.length >= ansStr.length) return;
+  m100Buf += d;
+  updateM100ActiveUI();
+
+  if (m100Buf.length === ansStr.length) {
+    const td = document.getElementById(`m100Td${m100Idx}`);
+    if (m100Buf === ansStr) {
+      cell.done = true;
+      cell.val = ansStr;
+      td.classList.remove('active', 'wrong', 'div-hint');
+      td.classList.add('done');
+      td.textContent = ansStr;
+      m100Buf = '';
+      m100Idx++;
+      if (m100Idx >= 100) {
+        finishM100Game();
+      } else {
+        playM100Tick();
+        updateM100ActiveUI();
+      }
+    } else {
+      m100Mistakes++;
+      playTone(false);
+      td.classList.add('wrong');
+      m100Buf = '';
+      document.getElementById('m100MistakeBadge').textContent = `ミス：${m100Mistakes}回`;
+      setTimeout(() => {
+        if (m100Active && m100Idx < 100) updateM100ActiveUI();
+      }, 260);
+    }
+  }
+}
+
+function m100Backspace() {
+  if (!m100Active || m100Idx >= 100 || !m100Buf) return;
+  m100Buf = m100Buf.slice(0, -1);
+  updateM100ActiveUI();
+}
+
+function stopM100AndBack() {
+  stopM100Timer();
+  renderM100Lobby();
+}
+
+function finishM100Game() {
+  const sec = Math.max(0.1, Number(((Date.now() - m100StartMs) / 1000).toFixed(1)));
+  stopM100Timer();
+  playTone(true);
+
+  const hist = getM100History();
+  if (!hist[m100Op]) hist[m100Op] = [];
+  const prevBest = hist[m100Op].length > 0 ? Math.min(...hist[m100Op].map(x => x.sec)) : Infinity;
+  const isNewBest = sec < prevBest;
+  if (!isParentMode) {
+    hist[m100Op].push({ date: todayKey, sec, mistakes: m100Mistakes });
+    if (hist[m100Op].length > 30) hist[m100Op] = hist[m100Op].slice(-30);
+    saveM100History(hist);
+  }
+  const meta = M100_OP_META[m100Op];
+  document.getElementById('m100Play').classList.add('hidden');
+  const res = document.getElementById('m100Result');
+  res.classList.remove('hidden');
+  res.innerHTML = `
+    <div style="font-size:22px;font-weight:900;color:var(--navy);">🎉 100ます けいさん（${meta.label}）クリア！</div>
+    <div class="score-big">⏱ ${fmtM100Sec(sec)}</div>
+    <div class="lv-badge">${isNewBest ? '🌟 しんきろく！ ベストタイム！' : `ミス：${m100Mistakes}回（よく がんばったね！）`}</div>
+    <p style="font-size:13.5px;color:var(--muted);margin:6px 0 12px;">
+      ${isParentMode ? '🔓 親用モードなので グラフに きろく していないよ！' : `ミス：${m100Mistakes}回 ／ タイムを グラフに きろく したよ！`}
+    </p>
+    <div class="m100-graph-card" style="margin-bottom:14px;">
+      <div style="font-size:13.5px;font-weight:900;color:var(--navy);margin-bottom:6px;">📈 タイムの グラフ（${meta.label}）</div>
+      <canvas id="m100ResultGraph" class="m100-graph" width="600" height="210"></canvas>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-emerald btn-lg" onclick="startM100Game()">▶ もういちど チャレンジ</button>
+      <button class="btn btn-primary btn-lg" onclick="renderM100Lobby()">📊 モードを えらぶ</button>
+      <button class="btn btn-outline btn-lg" onclick="showHome()">🏠 ホームへ もどる</button>
+    </div>
+  `;
+  drawM100Graph('m100ResultGraph', hist[m100Op]);
+  playVoiceKey('fb_done', '100ます クリア！すごいね！');
+  updateM100HomeBadge();
+}
+
+function resetM100History() {
+  if (!isParentMode) { openPinModal(() => resetM100History()); return; }
+  const meta = M100_OP_META[m100Op];
+  if (!confirm(`100ます けいさん（${meta.label}）の タイムきろくを リセット しますか？`)) return;
+  const hist = getM100History();
+  hist[m100Op] = [];
+  saveM100History(hist);
+  renderM100Lobby();
+}
+
+document.addEventListener('keydown', e => {
+  if (!m100Active) return;
+  if (e.key >= '0' && e.key <= '9') { e.preventDefault(); m100Key(e.key); }
+  else if (e.key === 'Backspace') { e.preventDefault(); m100Backspace(); }
+});
 
 showHome();
 </script>
