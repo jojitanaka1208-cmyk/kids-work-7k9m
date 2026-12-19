@@ -440,6 +440,65 @@
   }
   canvas.m100-graph { display: block; width: 100%; height: auto; background: #fff; border-radius: 10px; border: 1px solid #E2E8F0; }
 
+  /* === かんじ トレーニング（小1〜小3・短文4たく・正解で卒業） === */
+  .kanji-banner {
+    background: linear-gradient(135deg, #EEF2FF, #E0E7FF);
+    border: 2px solid #6366F1; border-radius: 16px; padding: 12px 16px; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    cursor: pointer; box-shadow: 0 2px 8px rgba(99,102,241,0.14); transition: transform 0.12s;
+  }
+  .kanji-banner:hover { border-color: #4F46E5; }
+  .kanji-banner:active { transform: scale(0.99); }
+  .kanji-badge {
+    display: inline-block; background: #fff; color: #3730A3; border: 1.5px solid #6366F1;
+    border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 900;
+  }
+  .kanji-stage-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+    max-width: 780px; margin: 12px auto 16px;
+  }
+  .kanji-stage-card {
+    background: #F8FAFC; border: 2.5px solid #CBD5E1; border-radius: 16px; padding: 14px;
+    text-align: center; cursor: pointer; transition: transform 0.1s, border-color 0.12s;
+  }
+  .kanji-stage-card:active { transform: scale(0.98); }
+  .kanji-stage-card.done-all { background: #F0FDF4; border-color: #22C55E; }
+  .kanji-stage-title { font-size: 17px; font-weight: 900; color: var(--navy); margin-bottom: 4px; }
+  .kanji-stage-sub { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 10px; }
+  .kanji-bar { height: 10px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin: 8px 0 10px; }
+  .kanji-bar-fill { height: 100%; background: #4F46E5; border-radius: 999px; transition: width 0.2s; }
+  .kanji-sentence-card {
+    background: #F8FAFC; border: 3px solid var(--navy); border-radius: 20px;
+    padding: 24px 18px; text-align: center; max-width: 600px; margin: 0 auto 16px;
+  }
+  .kanji-sentence {
+    font-size: 30px; font-weight: 900; color: var(--navy); line-height: 1.6; margin: 8px 0;
+  }
+  .kanji-ul {
+    color: #DC2626; text-decoration: none; border-bottom: 5px solid #DC2626;
+    padding: 0 4px 2px; background: #FEF2F2; border-radius: 6px 6px 0 0;
+  }
+  .kanji-choices {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+    max-width: 560px; margin: 0 auto 14px;
+  }
+  .kanji-choice-btn {
+    background: #fff; border: 3px solid #CBD5E1; border-radius: 18px;
+    padding: 18px 10px; font-size: 46px; font-weight: 900; color: var(--navy);
+    cursor: pointer; transition: transform 0.08s; outline: none;
+    box-shadow: 0 3px 0 #CBD5E1;
+  }
+  .kanji-choice-btn:active:not(:disabled) { transform: scale(0.97); }
+  .kanji-choice-btn:disabled { cursor: default; }
+  .kanji-choice-btn.is-ok {
+    background: #DCFCE7 !important; border-color: #16A34A !important; color: #166534 !important;
+    box-shadow: 0 3px 0 #16A34A;
+  }
+  .kanji-choice-btn.is-ng {
+    background: #FEE2E2 !important; border-color: #DC2626 !important; color: #991B1B !important;
+    box-shadow: 0 3px 0 #DC2626;
+  }
+
   .hidden { display: none !important; }
 </style>
 </head>
@@ -454,6 +513,7 @@
     <button id="btnParentMode" class="btn btn-outline" style="padding:5px 10px;font-size:12px;" onclick="toggleParentMode()">🔒 親用</button>
     <button class="btn btn-amber" style="padding:5px 10px;font-size:12px;" onclick="openKuku()">✖ かけ算</button>
     <button class="btn btn-emerald" style="padding:5px 10px;font-size:12px;" onclick="openM100()">💯 100ます</button>
+    <button class="btn btn-primary" style="padding:5px 10px;font-size:12px;" onclick="openKanji()">📝 かんじ</button>
     <button class="btn btn-outline" style="padding:5px 10px;font-size:12px;" onclick="showHome()">🏠 ホーム</button>
   </div>
 </header>
@@ -491,6 +551,17 @@
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span class="m100-badge" id="m100HomeBadge">⏱ チャレンジしてみよう！</span>
         <button type="button" class="btn btn-emerald" style="padding:8px 16px;" onclick="event.stopPropagation(); openM100();">▶ はじめる</button>
+      </div>
+    </div>
+
+    <div class="kanji-banner" onclick="openKanji()">
+      <div>
+        <div style="font-size:16.5px;font-weight:900;color:#3730A3;">📝 かんじ トレーニング（小1・小2・小3・4たく）</div>
+        <div style="font-size:12.5px;font-weight:700;color:#4338CA;margin-top:2px;">したせんの ことばを かんじで えらぼう！ せいかい したら つぎから でないよ</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="kanji-badge" id="kanjiHomeBadge">🏆 クリア：0 / 160</span>
+        <button type="button" class="btn btn-primary" style="padding:8px 16px;" onclick="event.stopPropagation(); openKanji();">▶ はじめる</button>
       </div>
     </div>
 
@@ -750,6 +821,52 @@
     <!-- 結果画面 -->
     <div id="m100Result" class="score-summary hidden"></div>
   </section>
+
+  <!-- === かんじ トレーニング（小1〜小3） === -->
+  <section id="view-kanji" class="work-panel hidden">
+    <div class="work-top">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:17px;font-weight:900;color:var(--navy);">📝 かんじ トレーニング</span>
+        <span id="kanjiHeaderBadge" class="q-progress">クリア：0 / 160</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-outline" style="font-size:12.5px;padding:7px 12px;" onclick="showHome()">🏠 ホームへ</button>
+      </div>
+    </div>
+
+    <div id="kanjiParentNote" class="parent-peek hidden">🔓 親用モードON：いま せいかい しても クリアきろくには のこりません。</div>
+
+    <!-- ステージ選択ロビー -->
+    <div id="kanjiLobby" style="text-align:center;">
+      <div class="kuku-rule-box" style="background:#EEF2FF;border-color:#C7D2FE;color:#3730A3;">
+        <div>📖 <strong>ぶんを よもう</strong>：あかい せんが ひいてある ことばを かんじで かくと どれかな？</div>
+        <div>🎯 <strong>4たく</strong>：4つの かんじから 正しい ものを えらぼう！</div>
+        <div>🏆 <strong>せいかいで クリア</strong>：1かい せいかい したら つぎから でないよ！（いろいろな よみかたも でるよ）</div>
+      </div>
+      <div class="kanji-stage-grid" id="kanjiStageGrid"></div>
+      <div style="margin-top:8px;">
+        <button class="btn btn-outline" style="font-size:12.5px;" onclick="resetKanjiProgress()">🔄 ぜんぶの きろくを リセット（親用）</button>
+      </div>
+    </div>
+
+    <!-- プレイ画面 -->
+    <div id="kanjiPlay" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;max-width:600px;margin:0 auto 10px;">
+        <span class="kanji-badge" id="kanjiStageTag">ステージ1（小1）</span>
+        <span class="kanji-badge" id="kanjiRemainBadge" style="border-color:#2563EB;color:#1D4ED8;">のこり：50 もん</span>
+        <button class="btn btn-outline" style="padding:6px 12px;font-size:13px;" onclick="finishKanjiSession(false)">⏹ おわる</button>
+      </div>
+      <div class="kanji-sentence-card">
+        <div style="font-size:13.5px;font-weight:800;color:var(--muted);">あかい せんの ことば、かんじで かくと どれ？</div>
+        <div class="kanji-sentence" id="kanjiSentence"></div>
+      </div>
+      <div class="kanji-choices" id="kanjiChoices"></div>
+      <div class="kuku-fb hidden" id="kanjiFb" style="max-width:600px;"></div>
+    </div>
+
+    <!-- 結果画面 -->
+    <div id="kanjiResult" class="score-summary hidden"></div>
+  </section>
 </main>
 
 <!-- === Apple Pencil 手書きメモ === -->
@@ -921,6 +1038,7 @@ function updateParentModeUI() {
   if (!document.getElementById('view-home').classList.contains('hidden')) renderMatrix();
   if (!document.getElementById('view-kuku').classList.contains('hidden')) updateKukuParentUI();
   if (!document.getElementById('view-m100').classList.contains('hidden')) updateM100ParentUI();
+  if (!document.getElementById('view-kanji').classList.contains('hidden')) updateKanjiParentUI();
 }
 function openPinModal(afterFn) {
   pinBuffer=''; pendingParentAction=afterFn||null;
@@ -2054,13 +2172,14 @@ let activeCellId = '', activeRowIdx = 0, activeColIdx = 0;
 let sessionTitle = '', sessionSteps = [], stepIdx = 0, stepResults = [], currentMeta = null, gradedThisStep = false, playedCountThisStep = 0;
 
 function showHome() {
-  stopAllAudio(); resetRecUI(); stopKukuTimers(); stopM100Timer();
+  stopAllAudio(); resetRecUI(); stopKukuTimers(); stopM100Timer(); stopKanjiTimer();
   document.getElementById('view-session').classList.add('hidden');
   document.getElementById('view-kuku').classList.add('hidden');
   document.getElementById('view-m100').classList.add('hidden');
+  document.getElementById('view-kanji').classList.add('hidden');
   document.getElementById('memoDock').classList.add('hidden');
   document.getElementById('view-home').classList.remove('hidden');
-  renderMatrix(); updateTicketUI(); updateKukuHomeBadge(); updateM100HomeBadge();
+  renderMatrix(); updateTicketUI(); updateKukuHomeBadge(); updateM100HomeBadge(); updateKanjiHomeBadge();
   window.scrollTo(0, 0);
 }
 
@@ -2070,9 +2189,10 @@ function startMatrixCell(rIdx, cIdx) {
   if (row.weekendOnly && !isWeekend && !isParentMode) return;
   const mScores = getStore('ojuken_matrix_scores', {});
   if (!isParentMode && isPerfectCleared(mScores[cell.id])) return;
-  stopKukuTimers(); stopM100Timer();
+  stopKukuTimers(); stopM100Timer(); stopKanjiTimer();
   document.getElementById('view-kuku').classList.add('hidden');
   document.getElementById('view-m100').classList.add('hidden');
+  document.getElementById('view-kanji').classList.add('hidden');
   activeRowIdx = rIdx; activeColIdx = cIdx; activeCellId = cell.id;
   sessionTitle = `${row.genre}：${cell.name}`;
   sessionSteps = [];
@@ -2427,10 +2547,11 @@ function renderKukuLobby() {
 }
 
 function openKuku() {
-  stopAllAudio(); resetRecUI(); stopKukuTimers(); stopM100Timer();
+  stopAllAudio(); resetRecUI(); stopKukuTimers(); stopM100Timer(); stopKanjiTimer();
   document.getElementById('view-home').classList.add('hidden');
   document.getElementById('view-session').classList.add('hidden');
   document.getElementById('view-m100').classList.add('hidden');
+  document.getElementById('view-kanji').classList.add('hidden');
   document.getElementById('memoDock').classList.add('hidden');
   document.getElementById('view-kuku').classList.remove('hidden');
   renderKukuLobby();
@@ -2716,10 +2837,11 @@ function updateM100ParentUI() {
 }
 
 function openM100() {
-  stopAllAudio(); resetRecUI(); stopKukuTimers(); stopM100Timer();
+  stopAllAudio(); resetRecUI(); stopKukuTimers(); stopM100Timer(); stopKanjiTimer();
   document.getElementById('view-home').classList.add('hidden');
   document.getElementById('view-session').classList.add('hidden');
   document.getElementById('view-kuku').classList.add('hidden');
+  document.getElementById('view-kanji').classList.add('hidden');
   document.getElementById('memoDock').classList.add('hidden');
   document.getElementById('view-m100').classList.remove('hidden');
   renderM100Lobby();
@@ -3052,6 +3174,394 @@ document.addEventListener('keydown', e => {
   if (e.key >= '0' && e.key <= '9') { e.preventDefault(); m100Key(e.key); }
   else if (e.key === 'Backspace') { e.preventDefault(); m100Backspace(); }
 });
+
+// === かんじ トレーニング（小1・小2・小3 ステージ別・複数読み対応・正解で卒業） ===
+const KANJI_STORE_KEY = 'ojuken_kanji_cleared';
+// 各問題: [id, before, target(下線), after, ans, [d1, d2, d3]]
+const KANJI_STAGES = [
+  {
+    id: 'g1', title: 'ステージ1（小1）', sub: '小学1年生の かんじ・いろいろな よみかた',
+    items: [
+      ['g1_01','かいだんを ','お','りた。','下',['上','入','出']],
+      ['g1_02','つくえの ','した','を みる。','下',['上','中','外']],
+      ['g1_03','さかを ','くだ','る。','下',['上','立','入']],
+      ['g1_04','かいだんを ','あ','がる。','上',['下','出','立']],
+      ['g1_05','やまの ','うえ','に きた。','上',['下','中','山']],
+      ['g1_06','あかちゃんが ','う','まれた。','生',['正','先','休']],
+      ['g1_07','むしは ','い','きている。','生',['出','立','力']],
+      ['g1_08','せん','せい','に あいさつする。','生',['先','正','学']],
+      ['g1_09','あさの ','ひ','が のぼる。','日',['月','火','目']],
+      ['g1_10','きょうは ','にち','ようびだ。','日',['白','百','田']],
+      ['g1_11','まるい ','つき','が でた。','月',['日','目','円']],
+      ['g1_12','らい','げつ','は たんじょうび。','月',['日','年','円']],
+      ['g1_13','おおきな ','き','の した。','木',['本','林','森']],
+      ['g1_14','きょうは ','もく','ようび。','木',['本','火','水']],
+      ['g1_15','つめたい ','みず','を のむ。','水',['火','川','雨']],
+      ['g1_16','','すい','えい の れんしゅう。','水',['川','雨','火']],
+      ['g1_17','たきびの ','ひ','が あたたかい。','火',['水','日','大']],
+      ['g1_18','あしたは ','か','ようびだ。','火',['水','木','金']],
+      ['g1_19','たかい ','やま','に のぼる。','山',['川','出','田']],
+      ['g1_20','ふじ','さん','が みえる。','山',['三','川','石']],
+      ['g1_21','きれいな ','かわ','で あそぶ。','川',['山','水','三']],
+      ['g1_22','あおい ','そら','に くもがある。','空',['天','雨','花']],
+      ['g1_23','','あき','ばこを つかう。','空',['穴','白','中']],
+      ['g1_24','あかい ','はな','が さいた。','花',['草','木','林']],
+      ['g1_25','','あめ','が ふってきた。','雨',['空','天','水']],
+      ['g1_26','ピアノの ','おと','が きこえる。','音',['立','日','耳']],
+      ['g1_27','','おん','がくを きく。','音',['立','口','耳']],
+      ['g1_28','へやに ','はい','る。','入',['人','出','大']],
+      ['g1_29','はこに ','い','れる。','入',['人','八','出']],
+      ['g1_29b','そとに ','で','て あそぶ。','出',['山','入','立']],
+      ['g1_30','てを ','だ','して みる。','出',['山','入','手']],
+      ['g1_31','えほんを ','み','る。','見',['目','貝','自']],
+      ['g1_32','いすから ','た','つ。','立',['音','上','正']],
+      ['g1_33','こうえんで ','やす','む。','休',['体','木','本']],
+      ['g1_34','あさ ','はや','く おきる。','早',['草','日','先']],
+      ['g1_35','いちばん ','さき','に いく。','先',['生','足','立']],
+      ['g1_36','しょう','がく','せいに なる。','学',['字','校','子']],
+      ['g1_37','がっ','こう','へ いく。','校',['木','林','学']],
+      ['g1_38','','ただ','しい こたえ。','正',['上','止','五']],
+      ['g1_39','お','しょう','がつ。','正',['小','上','生']],
+      ['g1_40','くもは ','しろ','い。','白',['百','日','目']],
+      ['g1_41','りんごは ','あか','い。','赤',['青','白','土']],
+      ['g1_42','うみは ','あお','い。','青',['赤','白','空']],
+      ['g1_43','','おお','きい ぞうさん。','大',['犬','太','天']],
+      ['g1_44','','ちい','さい あり。','小',['少','水','子']],
+      ['g1_45','はの ','なか','を みる。','中',['口','虫','日']],
+      ['g1_46','','みぎ','の てを あげる。','右',['左','石','名']],
+      ['g1_47','','ひだり','に まがる。','左',['右','工','土']],
+      ['g1_48','','もり','の なかを あるく。','森',['林','木','本']],
+      ['g1_49','','くるま','に のる。','車',['東','田','力']]
+    ]
+  },
+  {
+    id: 'g2', title: 'ステージ2（小2）', sub: '小学2年生の かんじ・いろいろな よみかた',
+    items: [
+      ['g2_01','こうえんへ ','い','く。','行',['来','歩','走']],
+      ['g2_02','うんどうかいを ','おこな','う。','行',['作','合','会']],
+      ['g2_03','ともだちが ','く','る。','来',['行','木','米']],
+      ['g2_04','','らい','ねんは いちねんせい。','来',['行','先','今']],
+      ['g2_05','ごはんを ','た','べる。','食',['飲','良','茶']],
+      ['g2_06','きゅう','しょく','が たのしみ。','食',['色','作','家']],
+      ['g2_07','おはなしを ','き','く。','聞',['門','間','声']],
+      ['g2_08','ほんを ','よ','む。','読',['話','語','言']],
+      ['g2_09','なまえを ','か','く。','書',['画','昼','言']],
+      ['g2_10','ともだちと ','はな','す。','話',['語','読','言']],
+      ['g2_11','でん','わ','が なる。','話',['語','記','言']],
+      ['g2_12','ありがとうと ','い','う。','言',['話','音','計']],
+      ['g2_13','','こと','ばを おぼえる。','言',['話','語','声']],
+      ['g2_14','たのしいと ','おも','う。','思',['考','心','知']],
+      ['g2_15','こたえを ','かんが','える。','考',['思','教','老']],
+      ['g2_16','おりがみを ','つく','る。','作',['昨','行','工']],
+      ['g2_17','','さく','ぶんを かく。','作',['書','画','記']],
+      ['g2_18','はやく ','はし','る。','走',['歩','足','止']],
+      ['g2_19','みちを ','ある','く。','歩',['走','止','少']],
+      ['g2_20','あかしんごうで ','と','まる。','止',['正','上','歩']],
+      ['g2_21','はさみで ','き','る。','切',['刀','分','引']],
+      ['g2_22','たい','せつ','に する。','切',['分','刀','知']],
+      ['g2_23','みんなで ','わ','ける。','分',['切','半','公']],
+      ['g2_24','ご','ふん','だけ まつ。','分',['半','時','間']],
+      ['g2_25','てを ','あ','わせる。','合',['会','谷','同']],
+      ['g2_26','ともだちに ','あ','う。','会',['合','今','公']],
+      ['g2_27','ボールが ','あ','たる。','当',['雪','画','同']],
+      ['g2_28','','あか','るい へや。','明',['晴','朝','星']],
+      ['g2_29','','たか','い ビル。','高',['京','長','広']],
+      ['g2_30','','なが','い ひも。','長',['高','広','遠']],
+      ['g2_31','','あたら','しい くつ。','新',['親','近','古']],
+      ['g2_32','','ふる','い えほん。','古',['右','石','太']],
+      ['g2_33','','つよ','い かぜ。','強',['弱','弓','広']],
+      ['g2_34','','よわ','い あめ。','弱',['強','羽','弓']],
+      ['g2_35','','ひろ','い こうえん。','広',['高','長','遠']],
+      ['g2_36','いえの ','ちか','く。','近',['遠','道','通']],
+      ['g2_37','','とお','い やま。','遠',['近','園','道']],
+      ['g2_38','りんごが ','おお','い。','多',['少','太','大']],
+      ['g2_39','みずが ','すく','ない。','少',['小','歩','多']],
+      ['g2_40','','はる','に はなが さく。','春',['夏','秋','冬']],
+      ['g2_41','','なつ','は うみへ いく。','夏',['春','秋','冬']],
+      ['g2_42','','あき','の もみじ。','秋',['春','夏','冬']],
+      ['g2_43','','ふゆ','に ゆきが ふる。','冬',['春','夏','秋']],
+      ['g2_44','','あさ','ごはんを たべる。','朝',['昼','夜','明']],
+      ['g2_45','','ひる','やすみに あそぶ。','昼',['朝','夜','書']],
+      ['g2_46','','よる','の ほしぞら。','夜',['朝','昼','夕']],
+      ['g2_47','しろい ','ゆき','だるま。','雪',['雲','雨','電']],
+      ['g2_48','','くも','が うかぶ。','雲',['雪','雨','電']],
+      ['g2_49','おおきな ','こえ','で うたう。','声',['音','顔','歌']],
+      ['g2_50','','かお','を あらう。','顔',['頭','体','首']],
+      ['g2_51','','あたま','を なでる。','頭',['顔','首','体']],
+      ['g2_52','','とも','だちと あそぶ。','友',['親','父','母']],
+      ['g2_53','','さん','すうの もんだい。','算',['数','計','図']],
+      ['g2_54','','かず','を かぞえる。','数',['算','計','点']],
+      ['g2_55','','こた','えを かく。','答',['算','合','言']]
+    ]
+  },
+  {
+    id: 'g3', title: 'ステージ3（小3）', sub: '小学3年生の かんじ・いろいろな よみかた',
+    items: [
+      ['g3_01','','かい','だんを おりる。','階',['院','駅','館']],
+      ['g3_02','ドアを ','ひら','く。','開',['閉','門','間']],
+      ['g3_03','まどが ','あ','いている。','開',['閉','明','空']],
+      ['g3_04','まどを ','し','める。','閉',['開','門','止']],
+      ['g3_05','はっぱが ','お','ちる。','落',['葉','草','薬']],
+      ['g3_06','やまに ','のぼ','る。','登',['発','進','上']],
+      ['g3_07','にもつを ','はこ','ぶ。','運',['動','進','送']],
+      ['g3_08','','うん','どうかい。','運',['動','働','遊']],
+      ['g3_09','でんしゃが ','うご','く。','動',['働','運','重']],
+      ['g3_10','おみせで ','はたら','く。','働',['動','助','使']],
+      ['g3_11','こまった ひとを ','たす','ける。','助',['働','勝','力']],
+      ['g3_12','じゅんばんを ','ま','つ。','待',['持','詩','時']],
+      ['g3_13','かばんを ','も','つ。','持',['待','特','手']],
+      ['g3_14','てがみを ','おく','る。','送',['返','追','進']],
+      ['g3_15','ほんを ','かえ','す。','返',['送','追','反']],
+      ['g3_16','まえへ ','すす','む。','進',['送','運','追']],
+      ['g3_17','ゲームが ','はじ','まる。','始',['終','決','開']],
+      ['g3_18','テストが ','お','わる。','終',['始','落','閉']],
+      ['g3_19','ルールを ','き','める。','決',['定','注','泳']],
+      ['g3_20','ピアノを ','なら','う。','習',['羽','勉','写']],
+      ['g3_21','','べん','きょう する。','勉',['強','力','習']],
+      ['g3_22','','もん','だいを とく。','問',['間','聞','門']],
+      ['g3_23','しゅく','だい','を やる。','題',['問','頭','顔']],
+      ['g3_24','','はや','く はしる。','速',['早','急','進']],
+      ['g3_25','','そく','どを はかる。','速',['運','遠','道']],
+      ['g3_26','','おも','い にもつ。','重',['軽','動','量']],
+      ['g3_27','かみを ','かさ','ねる。','重',['動','里','童']],
+      ['g3_28','','かる','い ボール。','軽',['重','車','転']],
+      ['g3_29','','くら','い みち。','暗',['明','晴','暑']],
+      ['g3_30','なつは ','あつ','い。','暑',['寒','温','暗']],
+      ['g3_31','ふゆは ','さむ','い。','寒',['暑','温','冬']],
+      ['g3_32','','あたた','かい スープ。','温',['暑','寒','湯']],
+      ['g3_33','','ふか','い いけ。','深',['浅','泳','波']],
+      ['g3_34','','いそ','いで いく。','急',['速','早','息']],
+      ['g3_35','','わる','い ことを しない。','悪',['悲','苦','心']],
+      ['g3_36','','かな','しい きもち。','悲',['悪','苦','心']],
+      ['g3_37','くすりは ','にが','い。','苦',['薬','草','悪']],
+      ['g3_38','','しあわ','せな まいにち。','幸',['辛','羊','美']],
+      ['g3_39','きゅうな ','さか','みち。','坂',['板','反','橋']],
+      ['g3_40','かわの ','はし','を わたる。','橋',['坂','柱','植']],
+      ['g3_41','でんしゃの ','えき','。','駅',['馬','館','院']],
+      ['g3_42','としょ','かん','へ いく。','館',['駅','屋','室']],
+      ['g3_43','いえの ','にわ','で あそぶ。','庭',['広','屋','畑']],
+      ['g3_44','やさいの ','はたけ','。','畑',['庭','田','火']],
+      ['g3_45','みどりの ','は','っぱ。','葉',['落','薬','草']],
+      ['g3_46','きの ','み','を ひろう。','実',['美','定','客']],
+      ['g3_47','おおきな ','はこ','。','箱',['笛','筆','第']],
+      ['g3_48','','ふえ','を ふく。','笛',['箱','筆','竹']],
+      ['g3_49','お','さら','を ならべる。','皿',['血','温','豆']],
+      ['g3_50','かぜの ','くすり','。','薬',['葉','落','苦']],
+      ['g3_51','','は','を みがく。','歯',['葉','鼻','指']],
+      ['g3_52','','はな','を かむ。','鼻',['歯','花','自']],
+      ['g3_53','','ゆび','で かぞえる。','指',['持','待','手']],
+      ['g3_54','','いき','を すう。','息',['急','思','自']],
+      ['g3_55','','いのち','を たいせつに。','命',['合','会','今']]
+    ]
+  }
+];
+
+let kanjiStageIdx = 0, kanjiCur = null, kanjiLastId = '', kanjiAnswered = false;
+let kanjiNextTimerId = null, kanjiSessAsked = 0, kanjiSessOk = 0;
+
+function getKanjiCleared() { return getStore(KANJI_STORE_KEY, {}); }
+function saveKanjiCleared(m) { setStore(KANJI_STORE_KEY, m); }
+function stopKanjiTimer() { if (kanjiNextTimerId) { clearTimeout(kanjiNextTimerId); kanjiNextTimerId = null; } }
+
+function getKanjiTotalCounts() {
+  const cl = getKanjiCleared();
+  let total = 0, done = 0;
+  KANJI_STAGES.forEach(st => {
+    total += st.items.length;
+    st.items.forEach(it => { if (cl[it[0]]) done++; });
+  });
+  return { done, total };
+}
+
+function updateKanjiHomeBadge() {
+  const el = document.getElementById('kanjiHomeBadge');
+  if (!el) return;
+  const { done, total } = getKanjiTotalCounts();
+  el.textContent = done >= total ? `🎉 ${total} / ${total} クリア！` : `🏆 クリア：${done} / ${total}`;
+}
+
+function updateKanjiParentUI() {
+  const note = document.getElementById('kanjiParentNote');
+  if (note) note.classList.toggle('hidden', !isParentMode);
+}
+
+function openKanji() {
+  stopAllAudio(); resetRecUI(); stopKukuTimers(); stopM100Timer(); stopKanjiTimer();
+  document.getElementById('view-home').classList.add('hidden');
+  document.getElementById('view-session').classList.add('hidden');
+  document.getElementById('view-kuku').classList.add('hidden');
+  document.getElementById('view-m100').classList.add('hidden');
+  document.getElementById('memoDock').classList.add('hidden');
+  document.getElementById('view-kanji').classList.remove('hidden');
+  renderKanjiLobby();
+  window.scrollTo(0, 0);
+}
+
+function renderKanjiLobby() {
+  stopKanjiTimer();
+  const cl = getKanjiCleared();
+  const { done, total } = getKanjiTotalCounts();
+  document.getElementById('kanjiHeaderBadge').textContent = `クリア：${done} / ${total}`;
+  const grid = document.getElementById('kanjiStageGrid');
+  grid.innerHTML = KANJI_STAGES.map((st, idx) => {
+    const stDone = st.items.filter(it => cl[it[0]]).length;
+    const stTotal = st.items.length;
+    const stRem = stTotal - stDone;
+    const pct = Math.round((stDone / stTotal) * 100);
+    return `
+      <div class="kanji-stage-card${stRem === 0 ? ' done-all' : ''}" onclick="startKanjiStage(${idx})">
+        <div class="kanji-stage-title">${st.title}</div>
+        <div class="kanji-stage-sub">${st.sub}</div>
+        <div class="kanji-badge" style="margin-bottom:4px;">🏆 ${stDone} / ${stTotal}（のこり ${stRem}）</div>
+        <div class="kanji-bar"><div class="kanji-bar-fill" style="width:${pct}%"></div></div>
+        <button type="button" class="btn ${stRem === 0 ? 'btn-emerald' : 'btn-primary'}" style="width:100%;justify-content:center;" ${stRem === 0 ? 'disabled' : ''}>
+          ${stRem === 0 ? '🎉 ぜんぶ クリア！' : '▶ スタート！'}
+        </button>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('kanjiLobby').classList.remove('hidden');
+  document.getElementById('kanjiPlay').classList.add('hidden');
+  document.getElementById('kanjiResult').classList.add('hidden');
+  updateKanjiParentUI();
+  updateKanjiHomeBadge();
+}
+
+function startKanjiStage(idx) {
+  kanjiStageIdx = idx;
+  const st = KANJI_STAGES[idx];
+  const cl = getKanjiCleared();
+  const rem = st.items.filter(it => !cl[it[0]]);
+  if (rem.length === 0) { renderKanjiLobby(); return; }
+  kanjiSessAsked = 0; kanjiSessOk = 0; kanjiLastId = '';
+  document.getElementById('kanjiLobby').classList.add('hidden');
+  document.getElementById('kanjiResult').classList.add('hidden');
+  document.getElementById('kanjiPlay').classList.remove('hidden');
+  document.getElementById('kanjiStageTag').textContent = st.title;
+  nextKanjiQuestion();
+}
+
+function nextKanjiQuestion() {
+  stopKanjiTimer();
+  const st = KANJI_STAGES[kanjiStageIdx];
+  const cl = getKanjiCleared();
+  const pool = st.items.filter(it => !cl[it[0]]);
+  const { done, total } = getKanjiTotalCounts();
+  document.getElementById('kanjiHeaderBadge').textContent = `クリア：${done} / ${total}`;
+  document.getElementById('kanjiRemainBadge').textContent = `のこり：${pool.length} もん`;
+  if (pool.length === 0) { finishKanjiSession(true); return; }
+
+  const filtered = pool.length > 1 ? pool.filter(it => it[0] !== kanjiLastId) : pool;
+  kanjiCur = filtered[Math.floor(Math.random() * filtered.length)];
+  kanjiLastId = kanjiCur[0];
+  kanjiAnswered = false;
+
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
+  const [, pre, ul, post, ans, dists] = kanjiCur;
+  document.getElementById('kanjiSentence').innerHTML = `${pre}<span class="kanji-ul">${ul}</span>${post}`;
+
+  const choices = shuffleArr([ans, ...dists]);
+  const wrap = document.getElementById('kanjiChoices');
+  wrap.innerHTML = '';
+  choices.forEach((ch, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'kanji-choice-btn';
+    btn.dataset.val = ch;
+    btn.textContent = ch;
+    btn.onclick = () => answerKanji(ch, i);
+    wrap.appendChild(btn);
+  });
+
+  const fb = document.getElementById('kanjiFb');
+  fb.classList.add('hidden');
+  fb.classList.remove('ok', 'ng');
+}
+
+function answerKanji(ch, btnIdx) {
+  if (kanjiAnswered || !kanjiCur) return;
+  kanjiAnswered = true;
+  kanjiSessAsked++;
+  const [id, pre, ul, post, ans] = kanjiCur;
+  const isOk = (ch === ans);
+
+  document.querySelectorAll('#kanjiChoices .kanji-choice-btn').forEach((b, i) => {
+    b.disabled = true;
+    if (b.dataset.val === ans) b.classList.add('is-ok');
+    else if (i === btnIdx && !isOk) b.classList.add('is-ng');
+  });
+
+  if (isOk) {
+    kanjiSessOk++;
+    playTone(true);
+    if (!isParentMode) {
+      const cl = getKanjiCleared();
+      cl[id] = true;
+      saveKanjiCleared(cl);
+    }
+  } else {
+    playTone(false);
+  }
+
+  const fb = document.getElementById('kanjiFb');
+  fb.classList.remove('hidden', 'ok', 'ng');
+  if (isOk) {
+    fb.classList.add('ok');
+    fb.textContent = isParentMode
+      ? `⭕ せいかい！「${pre}${ans}${post}」（親用モード）`
+      : `⭕ せいかい！「${pre}${ans}${post}」 つぎから でないよ！`;
+  } else {
+    fb.classList.add('ng');
+    fb.textContent = `❌ おしい！ せいかいは「${ans}」だよ（また あとで でるよ）`;
+  }
+
+  const st = KANJI_STAGES[kanjiStageIdx];
+  const clNow = getKanjiCleared();
+  const rem = st.items.filter(it => !clNow[it[0]]).length;
+  document.getElementById('kanjiRemainBadge').textContent = `のこり：${rem} もん`;
+  updateKanjiHomeBadge();
+
+  kanjiNextTimerId = setTimeout(() => nextKanjiQuestion(), isOk ? 1050 : 1600);
+}
+
+function finishKanjiSession(allCleared) {
+  stopKanjiTimer();
+  document.getElementById('kanjiPlay').classList.add('hidden');
+  document.getElementById('kanjiLobby').classList.add('hidden');
+  const st = KANJI_STAGES[kanjiStageIdx];
+  const cl = getKanjiCleared();
+  const stDone = st.items.filter(it => cl[it[0]]).length;
+  const stRem = st.items.length - stDone;
+  const pct = kanjiSessAsked > 0 ? Math.round((kanjiSessOk / kanjiSessAsked) * 100) : 0;
+  const res = document.getElementById('kanjiResult');
+  res.classList.remove('hidden');
+  res.innerHTML = `
+    <div style="font-size:22px;font-weight:900;color:var(--navy);">
+      ${allCleared ? `🎉 ${st.title} ぜんぶ クリア！` : `📝 ${st.title} おつかれさま！`}
+    </div>
+    <div class="score-big">${kanjiSessOk} / ${kanjiSessAsked} もん（${pct}%）</div>
+    <div class="lv-badge">🏆 ${st.title}：${stDone} / ${st.items.length} クリア</div>
+    <p style="font-size:13.5px;color:var(--muted);margin:6px 0 16px;">
+      ${isParentMode ? '🔓 親用モードなので きろく していないよ！' : (stRem === 0 ? 'この ステージの かんじを ぜんぶ おぼえたね！' : `のこり ${stRem} もん！ つぎも がんばろう！`)}
+    </p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      ${stRem > 0 ? `<button class="btn btn-emerald btn-lg" onclick="startKanjiStage(${kanjiStageIdx})">▶ つづける</button>` : ''}
+      <button class="btn btn-primary btn-lg" onclick="renderKanjiLobby()">📋 ステージを えらぶ</button>
+      <button class="btn btn-outline btn-lg" onclick="showHome()">🏠 ホームへ もどる</button>
+    </div>
+  `;
+  if (allCleared) playVoiceKey('fb_done', 'ぜんぶ クリア！すごいね！');
+  updateKanjiHomeBadge();
+}
+
+function resetKanjiProgress() {
+  if (!isParentMode) { openPinModal(() => resetKanjiProgress()); return; }
+  if (!confirm('かんじ トレーニングの きろくを ぜんぶ リセット しますか？')) return;
+  saveKanjiCleared({});
+  renderKanjiLobby();
+}
 
 showHome();
 </script>
