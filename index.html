@@ -499,6 +499,75 @@
     box-shadow: 0 3px 0 #DC2626;
   }
 
+  /* === えいご トレーニング（4ステップ・SRS 新出5＋復習20） === */
+  .eng-banner {
+    background: linear-gradient(135deg, #F0F9FF, #E0F2FE);
+    border: 2px solid #0284C7; border-radius: 16px; padding: 12px 16px; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    cursor: pointer; box-shadow: 0 2px 8px rgba(2,132,199,0.14); transition: transform 0.12s;
+  }
+  .eng-banner:hover { border-color: #0369A1; }
+  .eng-banner:active { transform: scale(0.99); }
+  .eng-badge {
+    display: inline-block; background: #fff; color: #075985; border: 1.5px solid #0284C7;
+    border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 900;
+  }
+  .eng-step-bars {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+    max-width: 720px; margin: 12px auto 14px;
+  }
+  .eng-step-box {
+    background: #F8FAFC; border: 2px solid #CBD5E1; border-radius: 14px; padding: 10px 12px;
+    text-align: center;
+  }
+  .eng-card {
+    background: #F8FAFC; border: 3px solid var(--navy); border-radius: 20px;
+    padding: 18px 16px; text-align: center; max-width: 580px; margin: 0 auto 14px;
+  }
+  .eng-word-big {
+    font-size: 46px; font-weight: 900; color: var(--navy); letter-spacing: 2px;
+    margin: 10px 0; font-family: "Arial Rounded MT Bold", "Hiragino Kaku Gothic ProN", sans-serif;
+  }
+  .eng-pic-main {
+    width: 190px; height: 190px; object-fit: contain; background: #fff;
+    border: 2.5px solid #CBD5E1; border-radius: 16px; padding: 8px; margin: 6px auto; display: block;
+  }
+  .eng-pic-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+    max-width: 520px; margin: 0 auto 12px;
+  }
+  .eng-pic-btn {
+    background: #fff; border: 3px solid #CBD5E1; border-radius: 18px; padding: 10px;
+    cursor: pointer; outline: none; transition: transform 0.08s; box-shadow: 0 3px 0 #CBD5E1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  }
+  .eng-pic-btn:active:not(:disabled) { transform: scale(0.97); }
+  .eng-pic-btn img { width: 135px; height: 135px; object-fit: contain; display: block; }
+  .eng-pic-btn.is-ok { background: #DCFCE7 !important; border-color: #16A34A !important; box-shadow: 0 3px 0 #16A34A; }
+  .eng-pic-btn.is-ng { background: #FEE2E2 !important; border-color: #DC2626 !important; box-shadow: 0 3px 0 #DC2626; }
+  .eng-slots {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px;
+  }
+  .eng-slot {
+    min-width: 38px; height: 46px; border-bottom: 4px solid var(--navy);
+    font-size: 30px; font-weight: 900; color: var(--blue); display: inline-flex;
+    align-items: center; justify-content: center; background: #EFF6FF; border-radius: 8px 8px 0 0;
+    padding: 0 4px;
+  }
+  .eng-slot.cur { border-bottom-color: #E11D48; background: #FFF1F2; color: #BE123C; }
+  .eng-slot.sp { border-bottom-color: transparent; background: transparent; min-width: 18px; }
+  .eng-tile-pool {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 10px;
+    max-width: 560px; margin: 12px auto;
+  }
+  .eng-tile {
+    min-width: 52px; height: 56px; padding: 0 12px; font-size: 30px; font-weight: 900;
+    background: #FFFBEB; border: 3px solid #F59E0B; border-radius: 14px; color: #92400E;
+    cursor: pointer; box-shadow: 0 3px 0 #D97706; outline: none; transition: transform 0.08s, opacity 0.15s;
+  }
+  .eng-tile:active:not(:disabled) { transform: scale(0.95); }
+  .eng-tile.used { opacity: 0.25; background: #E2E8F0; border-color: #CBD5E1; color: #94A3B8; box-shadow: none; cursor: default; }
+
   .hidden { display: none !important; }
 </style>
 </head>
@@ -514,6 +583,7 @@
     <button class="btn btn-amber" style="padding:5px 10px;font-size:12px;" onclick="openKuku()">✖ かけ算</button>
     <button class="btn btn-emerald" style="padding:5px 10px;font-size:12px;" onclick="openM100()">💯 100ます</button>
     <button class="btn btn-primary" style="padding:5px 10px;font-size:12px;" onclick="openKanji()">📝 かんじ</button>
+    <button class="btn btn-outline" style="padding:5px 10px;font-size:12px;background:#E0F2FE;color:#075985;border-color:#0284C7;" onclick="openEng()">🇬🇧 えいご</button>
     <button class="btn btn-outline" style="padding:5px 10px;font-size:12px;" onclick="showHome()">🏠 ホーム</button>
   </div>
 </header>
@@ -562,6 +632,17 @@
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span class="kanji-badge" id="kanjiHomeBadge">🏆 クリア：0 / 515</span>
         <button type="button" class="btn btn-primary" style="padding:8px 16px;" onclick="event.stopPropagation(); openKanji();">▶ はじめる</button>
+      </div>
+    </div>
+
+    <div class="eng-banner" onclick="openEng()">
+      <div>
+        <div style="font-size:16.5px;font-weight:900;color:#075985;">🇬🇧 えいご トレーニング（きく・いう・よむ・うつ）</div>
+        <div style="font-size:12.5px;font-weight:700;color:#0369A1;margin-top:2px;">まいにち あたらしい 5ご＋ふくしゅう 20ご！ まねて ろくおん して おぼえよう</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="eng-badge" id="engHomeBadge">🌟 おぼえた：0 / 68</span>
+        <button type="button" class="btn btn-primary" style="background:#0284C7;padding:8px 16px;" onclick="event.stopPropagation(); openEng();">▶ はじめる</button>
       </div>
     </div>
 
@@ -867,6 +948,73 @@
     <!-- 結果画面 -->
     <div id="kanjiResult" class="score-summary hidden"></div>
   </section>
+
+  <!-- === えいご トレーニング（4ステップ＋SRS） === -->
+  <section id="view-eng" class="work-panel hidden">
+    <div class="work-top">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:17px;font-weight:900;color:var(--navy);">🇬🇧 えいご トレーニング</span>
+        <span id="engHeaderBadge" class="q-progress">おぼえた：0 / 68</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-outline" style="font-size:12.5px;padding:7px 12px;" onclick="showHome()">🏠 ホームへ</button>
+      </div>
+    </div>
+
+    <div id="engParentNote" class="parent-peek hidden">🔓 親用モードON：いま すすめても きろく（ステップ・ふくしゅう日）は かわりません。</div>
+
+    <!-- ロビー -->
+    <div id="engLobby" style="text-align:center;">
+      <div class="kuku-rule-box" style="background:#F0F9FF;border-color:#BAE6FD;color:#075985;">
+        <div>👂 <strong>STEP1 きく</strong> → 🎤 <strong>STEP3 いう</strong> → 📖 <strong>STEP2 よむ</strong> → 🔤 <strong>STEP4 カードでうつ</strong> → ⌨ <strong>STEP5 うつ</strong></div>
+        <div>🌟 <strong>きょうの 25もん</strong>：あたらしい ことば 5ご＋ふくしゅう 20ご を じどうで だすよ！</div>
+      </div>
+      <div class="eng-step-bars" id="engStepBars"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0;">
+        <button class="btn btn-emerald btn-lg" id="btnEngDaily" style="font-size:18px;padding:14px 28px;" onclick="startEngDaily()">▶ きょうの 25もん スタート！</button>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="btn btn-outline" style="font-size:12.5px;" onclick="startEngStepMode(1)">👂 STEP1 きく</button>
+        <button class="btn btn-outline" style="font-size:12.5px;" onclick="startEngStepMode(3)">🎤 STEP3 いう</button>
+        <button class="btn btn-outline" style="font-size:12.5px;" onclick="startEngStepMode(2)">📖 STEP2 よむ</button>
+        <button class="btn btn-outline" style="font-size:12.5px;" onclick="startEngStepMode(4)">🔤 STEP4 カードでうつ</button>
+        <button class="btn btn-outline" style="font-size:12.5px;" onclick="startEngStepMode(5)">⌨ STEP5 うつ</button>
+      </div>
+      <div>
+        <button class="btn btn-outline" style="font-size:12px;" onclick="resetEngProgress()">🔄 きろくを リセット（親用）</button>
+      </div>
+    </div>
+
+    <!-- 新出5語 フラッシュ導入 -->
+    <div id="engIntro" class="hidden" style="text-align:center;">
+      <div class="eng-badge" id="engIntroProg" style="margin-bottom:10px;">あたらしい ことば 1 / 5</div>
+      <div class="eng-card">
+        <div style="font-size:14px;font-weight:800;color:var(--muted);">まず きいて おぼえよう！</div>
+        <img id="engIntroImg" class="eng-pic-main" src="" alt="えいご">
+        <div id="engIntroWord" class="eng-word-big">apple</div>
+        <div id="engIntroJa" style="font-size:17px;font-weight:900;color:#0369A1;margin-bottom:10px;">りんご</div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="speakEngCurrentIntro(false)">🔊 きく</button>
+          <button class="btn btn-outline" onclick="speakEngCurrentIntro(true)">🐢 ゆっくり</button>
+          <button class="btn btn-emerald btn-lg" onclick="nextEngIntro()">つぎへ ➡</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- プレイ画面 -->
+    <div id="engPlay" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;max-width:580px;margin:0 auto 10px;">
+        <span class="eng-badge" id="engPlayStep">STEP 1：きく</span>
+        <span class="eng-badge" id="engPlayProg" style="border-color:#2563EB;color:#1D4ED8;">1 / 25</span>
+        <button class="btn btn-outline" style="padding:6px 12px;font-size:13px;" onclick="finishEngSession(false)">⏹ おわる</button>
+      </div>
+      <div id="engStageBody"></div>
+      <div class="kuku-fb hidden" id="engFb" style="max-width:580px;margin-top:8px;"></div>
+    </div>
+
+    <!-- 結果画面 -->
+    <div id="engResult" class="score-summary hidden"></div>
+  </section>
 </main>
 
 <!-- === Apple Pencil 手書きメモ === -->
@@ -1039,6 +1187,7 @@ function updateParentModeUI() {
   if (!document.getElementById('view-kuku').classList.contains('hidden')) updateKukuParentUI();
   if (!document.getElementById('view-m100').classList.contains('hidden')) updateM100ParentUI();
   if (!document.getElementById('view-kanji').classList.contains('hidden')) updateKanjiParentUI();
+  if (!document.getElementById('view-eng').classList.contains('hidden')) updateEngParentUI();
 }
 function openPinModal(afterFn) {
   pinBuffer=''; pendingParentAction=afterFn||null;
@@ -2172,14 +2321,15 @@ let activeCellId = '', activeRowIdx = 0, activeColIdx = 0;
 let sessionTitle = '', sessionSteps = [], stepIdx = 0, stepResults = [], currentMeta = null, gradedThisStep = false, playedCountThisStep = 0;
 
 function showHome() {
-  stopAllAudio(); resetRecUI(); stopKukuTimers(); stopM100Timer(); stopKanjiTimer();
+  stopAllAudio(); resetRecUI(); stopKukuTimers(); stopM100Timer(); stopKanjiTimer(); stopEngAll();
   document.getElementById('view-session').classList.add('hidden');
   document.getElementById('view-kuku').classList.add('hidden');
   document.getElementById('view-m100').classList.add('hidden');
   document.getElementById('view-kanji').classList.add('hidden');
+  document.getElementById('view-eng').classList.add('hidden');
   document.getElementById('memoDock').classList.add('hidden');
   document.getElementById('view-home').classList.remove('hidden');
-  renderMatrix(); updateTicketUI(); updateKukuHomeBadge(); updateM100HomeBadge(); updateKanjiHomeBadge();
+  renderMatrix(); updateTicketUI(); updateKukuHomeBadge(); updateM100HomeBadge(); updateKanjiHomeBadge(); updateEngHomeBadge();
   window.scrollTo(0, 0);
 }
 
@@ -2189,10 +2339,11 @@ function startMatrixCell(rIdx, cIdx) {
   if (row.weekendOnly && !isWeekend && !isParentMode) return;
   const mScores = getStore('ojuken_matrix_scores', {});
   if (!isParentMode && isPerfectCleared(mScores[cell.id])) return;
-  stopKukuTimers(); stopM100Timer(); stopKanjiTimer();
+  stopKukuTimers(); stopM100Timer(); stopKanjiTimer(); stopEngAll();
   document.getElementById('view-kuku').classList.add('hidden');
   document.getElementById('view-m100').classList.add('hidden');
   document.getElementById('view-kanji').classList.add('hidden');
+  document.getElementById('view-eng').classList.add('hidden');
   activeRowIdx = rIdx; activeColIdx = cIdx; activeCellId = cell.id;
   sessionTitle = `${row.genre}：${cell.name}`;
   sessionSteps = [];
@@ -2547,11 +2698,12 @@ function renderKukuLobby() {
 }
 
 function openKuku() {
-  stopAllAudio(); resetRecUI(); stopKukuTimers(); stopM100Timer(); stopKanjiTimer();
+  stopAllAudio(); resetRecUI(); stopKukuTimers(); stopM100Timer(); stopKanjiTimer(); stopEngAll();
   document.getElementById('view-home').classList.add('hidden');
   document.getElementById('view-session').classList.add('hidden');
   document.getElementById('view-m100').classList.add('hidden');
   document.getElementById('view-kanji').classList.add('hidden');
+  document.getElementById('view-eng').classList.add('hidden');
   document.getElementById('memoDock').classList.add('hidden');
   document.getElementById('view-kuku').classList.remove('hidden');
   renderKukuLobby();
@@ -2837,11 +2989,12 @@ function updateM100ParentUI() {
 }
 
 function openM100() {
-  stopAllAudio(); resetRecUI(); stopKukuTimers(); stopM100Timer(); stopKanjiTimer();
+  stopAllAudio(); resetRecUI(); stopKukuTimers(); stopM100Timer(); stopKanjiTimer(); stopEngAll();
   document.getElementById('view-home').classList.add('hidden');
   document.getElementById('view-session').classList.add('hidden');
   document.getElementById('view-kuku').classList.add('hidden');
   document.getElementById('view-kanji').classList.add('hidden');
+  document.getElementById('view-eng').classList.add('hidden');
   document.getElementById('memoDock').classList.add('hidden');
   document.getElementById('view-m100').classList.remove('hidden');
   renderM100Lobby();
@@ -3210,11 +3363,12 @@ function updateKanjiParentUI() {
 }
 
 function openKanji() {
-  stopAllAudio(); resetRecUI(); stopKukuTimers(); stopM100Timer(); stopKanjiTimer();
+  stopAllAudio(); resetRecUI(); stopKukuTimers(); stopM100Timer(); stopKanjiTimer(); stopEngAll();
   document.getElementById('view-home').classList.add('hidden');
   document.getElementById('view-session').classList.add('hidden');
   document.getElementById('view-kuku').classList.add('hidden');
   document.getElementById('view-m100').classList.add('hidden');
+  document.getElementById('view-eng').classList.add('hidden');
   document.getElementById('memoDock').classList.add('hidden');
   document.getElementById('view-kanji').classList.remove('hidden');
   renderKanjiLobby();
@@ -3386,6 +3540,655 @@ function resetKanjiProgress() {
   saveKanjiCleared({});
   renderKanjiLobby();
 }
+
+// === えいご トレーニング（68語・5ステップ・5歳優先：きく→まねていう→よむ→カードでうつ→うつ＋SRS） ===
+const ENG_STORE_KEY = 'ojuken_eng_state';
+const ENG_SRS_DAYS = [1, 3, 7, 14, 30];
+const ENG_STEP_FLOW = [1, 3, 2, 4, 5]; // 5歳向け：聞く→まねて言う→読む→カードで打つ→カードなしで打つ
+const ENG_STEP_LABELS = {
+  1: 'STEP 1：👂 きく（えを えらぼう）',
+  3: 'STEP 3：🎤 まねて いう（ろくおん）',
+  2: 'STEP 2：📖 よむ（えを えらぼう）',
+  4: 'STEP 4：🔤 カードを みて タイピング',
+  5: 'STEP 5：⌨ カードなしで タイピング'
+};
+
+// [id, word, ja, imgKeyOrNull, drawKindOrNull, drawArg]
+const ENG_WORDS = [
+  // 既存イラスト流用（31語）
+  ['apple','apple','りんご','apple',null,null],
+  ['banana','banana','バナナ','banana',null,null],
+  ['orange','orange','みかん','orange',null,null],
+  ['carrot','carrot','にんじん','carrot',null,null],
+  ['watermelon','watermelon','すいか','watermelon',null,null],
+  ['chestnut','chestnut','くり','chestnut',null,null],
+  ['rabbit','rabbit','うさぎ','rabbit',null,null],
+  ['bear','bear','くま','bear',null,null],
+  ['dog','dog','いぬ','dog',null,null],
+  ['monkey','monkey','さる','monkey',null,null],
+  ['elephant','elephant','ぞう','elephant',null,null],
+  ['giraffe','giraffe','きりん','giraffe',null,null],
+  ['lion','lion','らいおん','lion',null,null],
+  ['bus','bus','バス','bus',null,null],
+  ['car','car','くるま','car',null,null],
+  ['train','train','でんしゃ','train',null,null],
+  ['firetruck','fire truck','しょうぼうしゃ','firetruck',null,null],
+  ['hat','hat','ぼうし','hat_red',null,null],
+  ['umbrella','umbrella','かさ','umb_red',null,null],
+  ['box','box','はこ','box_red',null,null],
+  ['tulip','tulip','チューリップ','tulip',null,null],
+  ['sunflower','sunflower','ひまわり','sunflower',null,null],
+  ['snowman','snowman','ゆきだるま','snowman',null,null],
+  ['riceball','rice ball','おにぎり','onigiri',null,null],
+  ['stethoscope','stethoscope','ちょうしんき','stethoscope',null,null],
+  ['mailbox','mailbox','ポスト','mailbox',null,null],
+  ['hammer','hammer','かなづち','hammer',null,null],
+  ['blocks','blocks','つみき','prep_blocks',null,null],
+  ['chopsticks','chopsticks','おはし','prep_chopsticks',null,null],
+  ['paper','paper','かみ','prep_origami',null,null],
+  ['leaf','leaf','はっぱ','maple_acorn',null,null],
+  // Canvas描画カード（色8・形6・数10・自然/身近13 = 37語）
+  ['red','red','あか',null,'color','#DC2626'],
+  ['blue','blue','あお',null,'color','#2563EB'],
+  ['yellow','yellow','きいろ',null,'color','#EAB308'],
+  ['green','green','みどり',null,'color','#16A34A'],
+  ['pink','pink','ピンク',null,'color','#EC4899'],
+  ['purple','purple','むらさき',null,'color','#9333EA'],
+  ['black','black','くろ',null,'color','#1F2937'],
+  ['white','white','しろ',null,'color','#FFFFFF'],
+  ['circle','circle','まる',null,'shape','circle'],
+  ['triangle','triangle','さんかく',null,'shape','triangle'],
+  ['square','square','しかく',null,'shape','square'],
+  ['star','star','ほし',null,'shape','star'],
+  ['heart','heart','ハート',null,'shape','heart'],
+  ['diamond','diamond','ひしがた',null,'shape','diamond'],
+  ['one','one','1',null,'num',1],
+  ['two','two','2',null,'num',2],
+  ['three','three','3',null,'num',3],
+  ['four','four','4',null,'num',4],
+  ['five','five','5',null,'num',5],
+  ['six','six','6',null,'num',6],
+  ['seven','seven','7',null,'num',7],
+  ['eight','eight','8',null,'num',8],
+  ['nine','nine','9',null,'num',9],
+  ['ten','ten','10',null,'num',10],
+  ['sun','sun','たいよう',null,'icon','sun'],
+  ['moon','moon','つき',null,'icon','moon'],
+  ['cloud','cloud','くも',null,'icon','cloud'],
+  ['rain','rain','あめ',null,'icon','rain'],
+  ['rainbow','rainbow','にじ',null,'icon','rainbow'],
+  ['tree','tree','き',null,'icon','tree'],
+  ['flower','flower','はな',null,'icon','flower'],
+  ['house','house','いえ',null,'icon','house'],
+  ['clock','clock','とけい',null,'icon','clock'],
+  ['book','book','ほん',null,'icon','book'],
+  ['cup','cup','コップ',null,'icon','cup'],
+  ['ball','ball','ボール',null,'icon','ball'],
+  ['fish','fish','さかな',null,'icon','fish'],
+];
+
+const ENG_CARD_CACHE = {};
+function getEngPicUrl(w) {
+  const [id, , , imgKey, kind, arg] = w;
+  if (imgKey && IMG_DATA[imgKey]) return IMG_DATA[imgKey];
+  if (ENG_CARD_CACHE[id]) return ENG_CARD_CACHE[id];
+  const cv = document.createElement('canvas'); cv.width = 220; cv.height = 220;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, 220, 220);
+  ctx.lineWidth = 5; ctx.strokeStyle = '#111111'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (kind === 'color') {
+    ctx.beginPath(); ctx.arc(110, 110, 74, 0, Math.PI * 2);
+    ctx.fillStyle = arg; ctx.fill(); ctx.stroke();
+  } else if (kind === 'shape') {
+    ctx.fillStyle = '#38BDF8';
+    if (arg === 'circle') { ctx.beginPath(); ctx.arc(110, 110, 68, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    else if (arg === 'triangle') { ctx.beginPath(); ctx.moveTo(110, 40); ctx.lineTo(42, 174); ctx.lineTo(178, 174); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    else if (arg === 'square') { ctx.fillRect(46, 46, 128, 128); ctx.strokeRect(46, 46, 128, 128); }
+    else if (arg === 'star') {
+      ctx.fillStyle = '#FACC15'; ctx.beginPath();
+      for (let i = 0; i < 10; i++) { const a = (-90 + i * 36) * Math.PI / 180, r = i % 2 === 0 ? 74 : 32; const x = 110 + r * Math.cos(a), y = 110 + r * Math.sin(a); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (arg === 'heart') {
+      ctx.fillStyle = '#F43F5E'; ctx.beginPath();
+      ctx.moveTo(110, 174); ctx.bezierCurveTo(30, 122, 32, 52, 76, 52); ctx.bezierCurveTo(96, 52, 110, 68, 110, 80);
+      ctx.bezierCurveTo(110, 68, 124, 52, 144, 52); ctx.bezierCurveTo(188, 52, 190, 122, 110, 174); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (arg === 'diamond') {
+      ctx.fillStyle = '#A855F7'; ctx.beginPath(); ctx.moveTo(110, 34); ctx.lineTo(176, 110); ctx.lineTo(110, 186); ctx.lineTo(44, 110); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  } else if (kind === 'num') {
+    ctx.fillStyle = '#1E3A5F'; ctx.font = 'bold 116px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(arg), 110, 115);
+  } else if (kind === 'icon') {
+    if (arg === 'sun') {
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(110 + 54 * Math.cos(a), 110 + 54 * Math.sin(a)); ctx.lineTo(110 + 82 * Math.cos(a), 110 + 82 * Math.sin(a)); ctx.stroke(); }
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(110, 110, 44, 0, Math.PI * 2); ctx.fillStyle = '#FACC15'; ctx.fill(); ctx.stroke();
+    } else if (arg === 'moon') {
+      ctx.fillStyle = '#FACC15'; ctx.beginPath(); ctx.arc(115, 110, 64, 0.4, Math.PI * 2 - 0.4); ctx.arc(140, 110, 50, Math.PI * 2 - 0.55, 0.55, true); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (arg === 'cloud') {
+      ctx.fillStyle = '#E0F2FE'; ctx.beginPath(); ctx.arc(76, 128, 34, 0, Math.PI * 2); ctx.arc(114, 106, 42, 0, Math.PI * 2); ctx.arc(152, 128, 32, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillRect(72, 124, 80, 38); ctx.beginPath(); ctx.moveTo(72, 162); ctx.lineTo(154, 162); ctx.stroke();
+    } else if (arg === 'rain') {
+      ctx.fillStyle = '#CBD5E1'; ctx.beginPath(); ctx.arc(82, 86, 28, 0, Math.PI * 2); ctx.arc(115, 72, 34, 0, Math.PI * 2); ctx.arc(146, 86, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#2563EB'; ctx.lineWidth = 6;
+      [75, 110, 145].forEach(x => { ctx.beginPath(); ctx.moveTo(x, 128); ctx.lineTo(x - 10, 176); ctx.stroke(); });
+    } else if (arg === 'rainbow') {
+      const cols = ['#EF4444','#F97316','#EAB308','#22C55E','#3B82F6','#8B5CF6'];
+      cols.forEach((c, i) => { ctx.strokeStyle = c; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(110, 165, 82 - i * 10, Math.PI, 0); ctx.stroke(); });
+    } else if (arg === 'tree') {
+      ctx.fillStyle = '#92400E'; ctx.fillRect(92, 125, 36, 65); ctx.strokeRect(92, 125, 36, 65);
+      ctx.fillStyle = '#22C55E'; ctx.beginPath(); ctx.arc(110, 88, 56, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (arg === 'flower') {
+      ctx.strokeStyle = '#16A34A'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(110, 105); ctx.lineTo(110, 188); ctx.stroke();
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 4;
+      for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5; ctx.beginPath(); ctx.arc(110 + 34 * Math.cos(a), 86 + 34 * Math.sin(a), 24, 0, Math.PI * 2); ctx.fillStyle = '#F472B6'; ctx.fill(); ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(110, 86, 20, 0, Math.PI * 2); ctx.fillStyle = '#FACC15'; ctx.fill(); ctx.stroke();
+    } else if (arg === 'house') {
+      ctx.fillStyle = '#FEF3C7'; ctx.fillRect(54, 108, 112, 78); ctx.strokeRect(54, 108, 112, 78);
+      ctx.fillStyle = '#EF4444'; ctx.beginPath(); ctx.moveTo(40, 110); ctx.lineTo(110, 44); ctx.lineTo(180, 110); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#92400E'; ctx.fillRect(96, 136, 28, 50); ctx.strokeRect(96, 136, 28, 50);
+    } else if (arg === 'clock') {
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(110, 110, 72, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(110, 110); ctx.lineTo(110, 62); ctx.moveTo(110, 110); ctx.lineTo(148, 110); ctx.stroke();
+    } else if (arg === 'book') {
+      ctx.fillStyle = '#3B82F6'; ctx.fillRect(48, 46, 124, 132); ctx.strokeRect(48, 46, 124, 132);
+      ctx.fillStyle = '#fff'; ctx.fillRect(66, 62, 88, 34); ctx.strokeRect(66, 62, 88, 34);
+      ctx.beginPath(); ctx.moveTo(64, 46); ctx.lineTo(64, 178); ctx.stroke();
+    } else if (arg === 'cup') {
+      ctx.fillStyle = '#38BDF8'; ctx.fillRect(62, 68, 84, 108); ctx.strokeRect(62, 68, 84, 108);
+      ctx.beginPath(); ctx.arc(146, 118, 24, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+    } else if (arg === 'ball') {
+      ctx.fillStyle = '#F97316'; ctx.beginPath(); ctx.arc(110, 110, 68, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(42, 110); ctx.lineTo(178, 110); ctx.moveTo(110, 42); ctx.lineTo(110, 178); ctx.stroke();
+    } else if (arg === 'fish') {
+      ctx.fillStyle = '#38BDF8'; ctx.beginPath(); ctx.ellipse(104, 110, 56, 36, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(156, 110); ctx.lineTo(192, 78); ctx.lineTo(192, 142); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(76, 102, 6, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  const url = cv.toDataURL('image/png');
+  ENG_CARD_CACHE[id] = url;
+  return url;
+}
+
+function getEngState() { return getStore(ENG_STORE_KEY, {}); }
+function saveEngState(st) { setStore(ENG_STORE_KEY, st); }
+function addDaysToKey(dateStr, days) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(y, m - 1, d + days);
+  return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+}
+
+function speakEngWord(word, slow=false) {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(word);
+    u.lang = 'en-US';
+    u.rate = slow ? 0.65 : 0.88;
+    window.speechSynthesis.speak(u);
+  } catch(e) {}
+}
+
+let engQueue = [], engQIdx = 0, engIntroList = [], engIntroIdx = 0;
+let engAnswered = false, engNextTimerId = null, engSessOk = 0, engSessTotal = 0;
+let engTypeBuf = '', engActiveTyping = false, engForceStep = 0, engTiles = [];
+let engRec = null, engRecStream = null, engRecChunks = [], engRecUrl = null;
+
+function stopEngAll() {
+  if (engNextTimerId) { clearTimeout(engNextTimerId); engNextTimerId = null; }
+  engActiveTyping = false;
+  stopEngRecording(true);
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch(e) {}
+}
+
+function stopEngRecording(silent=false) {
+  if (engRec && engRec.state !== 'inactive') { try { engRec.stop(); } catch(e) {} }
+  if (silent && engRecStream) { engRecStream.getTracks().forEach(t => t.stop()); engRecStream = null; }
+  if (silent && engRecUrl) { try { URL.revokeObjectURL(engRecUrl); } catch(e) {} engRecUrl = null; }
+}
+
+function countEngStats(state) {
+  let s1=0, s3=0, s2=0, s4=0, s5=0, learned=0;
+  ENG_WORDS.forEach(w => {
+    const rec = state[w[0]];
+    if (!rec) return;
+    const lv = rec.flowIdx || 0;
+    if (lv >= 1) { s1++; learned++; }
+    if (lv >= 2) s3++;
+    if (lv >= 3) s2++;
+    if (lv >= 4) s4++;
+    if (lv >= 5) s5++;
+  });
+  return { s1, s3, s2, s4, s5, learned, total: ENG_WORDS.length };
+}
+
+function updateEngHomeBadge() {
+  const el = document.getElementById('engHomeBadge');
+  if (!el) return;
+  const st = countEngStats(getEngState());
+  el.textContent = `🌟 おぼえた：${st.learned} / ${st.total}`;
+}
+
+function updateEngParentUI() {
+  const note = document.getElementById('engParentNote');
+  if (note) note.classList.toggle('hidden', !isParentMode);
+}
+
+function openEng() {
+  stopAllAudio(); resetRecUI(); stopKukuTimers(); stopM100Timer(); stopKanjiTimer(); stopEngAll();
+  document.getElementById('view-home').classList.add('hidden');
+  document.getElementById('view-session').classList.add('hidden');
+  document.getElementById('view-kuku').classList.add('hidden');
+  document.getElementById('view-m100').classList.add('hidden');
+  document.getElementById('view-kanji').classList.add('hidden');
+  document.getElementById('memoDock').classList.add('hidden');
+  document.getElementById('view-eng').classList.remove('hidden');
+  renderEngLobby();
+  window.scrollTo(0, 0);
+}
+
+function renderEngLobby() {
+  stopEngAll();
+  const state = getEngState();
+  const st = countEngStats(state);
+  document.getElementById('engHeaderBadge').textContent = `おぼえた：${st.learned} / ${st.total}`;
+  const dueCnt = ENG_WORDS.filter(w => state[w[0]] && (!state[w[0]].nextReview || state[w[0]].nextReview <= todayKey)).length;
+  const newCnt = Math.min(5, ENG_WORDS.filter(w => !state[w[0]]).length);
+  document.getElementById('btnEngDaily').textContent = `▶ きょうの れんしゅう（あたらしい ${newCnt} ＋ ふくしゅう ${Math.min(20, dueCnt)}）`;
+
+  const bars = [
+    { icon:'👂', name:'STEP1 きく', val:st.s1, col:'#0284C7' },
+    { icon:'🎤', name:'STEP3 いう', val:st.s3, col:'#E11D48' },
+    { icon:'📖', name:'STEP2 よむ', val:st.s2, col:'#7C3AED' },
+    { icon:'🔤', name:'STEP4 カード', val:st.s4, col:'#D97706' },
+    { icon:'⌨', name:'STEP5 うつ', val:st.s5, col:'#059669' },
+  ];
+  document.getElementById('engStepBars').innerHTML = bars.map(b => {
+    const pct = Math.round((b.val / st.total) * 100);
+    return `<div class="eng-step-box"><div style="font-size:13px;font-weight:900;color:var(--navy);">${b.icon} ${b.name}</div><div style="font-size:18px;font-weight:900;color:${b.col};margin:3px 0;">${b.val} / ${st.total}</div><div class="kanji-bar" style="margin:4px 0 0;"><div class="kanji-bar-fill" style="width:${pct}%;background:${b.col};"></div></div></div>`;
+  }).join('');
+
+  document.getElementById('engLobby').classList.remove('hidden');
+  document.getElementById('engIntro').classList.add('hidden');
+  document.getElementById('engPlay').classList.add('hidden');
+  document.getElementById('engResult').classList.add('hidden');
+  updateEngParentUI();
+  updateEngHomeBadge();
+}
+
+function startEngDaily() {
+  engForceStep = 0;
+  const state = getEngState();
+  const due = ENG_WORDS.filter(w => state[w[0]] && (!state[w[0]].nextReview || state[w[0]].nextReview <= todayKey));
+  const unseen = ENG_WORDS.filter(w => !state[w[0]]);
+  const newWords = unseen.slice(0, 5);
+  let reviews = shuffleArr(due).slice(0, 20);
+  if (reviews.length < 20 && newWords.length === 0) {
+    const extras = shuffleArr(ENG_WORDS.filter(w => !reviews.includes(w))).slice(0, 20 - reviews.length);
+    reviews = reviews.concat(extras);
+  }
+  const items = [];
+  newWords.forEach(w => items.push({ w, step: ENG_STEP_FLOW[0], isNew: true }));
+  reviews.forEach(w => {
+    const rec = state[w[0]] || { flowIdx: 0 };
+    const fIdx = Math.min(ENG_STEP_FLOW.length - 1, rec.flowIdx || 0);
+    items.push({ w, step: ENG_STEP_FLOW[fIdx], isNew: false });
+  });
+  if (items.length === 0) {
+    shuffleArr(ENG_WORDS).slice(0, 15).forEach(w => items.push({ w, step: 1, isNew: false }));
+  }
+  engQueue = shuffleArr(items);
+  engQIdx = 0; engSessOk = 0; engSessTotal = engQueue.length;
+
+  if (newWords.length > 0) {
+    engIntroList = newWords; engIntroIdx = 0;
+    document.getElementById('engLobby').classList.add('hidden');
+    document.getElementById('engIntro').classList.remove('hidden');
+    renderEngIntro();
+  } else {
+    beginEngQuiz();
+  }
+}
+
+function startEngStepMode(stepNum) {
+  engForceStep = stepNum;
+  const sample = shuffleArr(ENG_WORDS).slice(0, 10);
+  engQueue = sample.map(w => ({ w, step: stepNum, isNew: false }));
+  engQIdx = 0; engSessOk = 0; engSessTotal = engQueue.length;
+  beginEngQuiz();
+}
+
+function renderEngIntro() {
+  const w = engIntroList[engIntroIdx];
+  document.getElementById('engIntroProg').textContent = `あたらしい ことば ${engIntroIdx + 1} / ${engIntroList.length}`;
+  document.getElementById('engIntroImg').src = getEngPicUrl(w);
+  document.getElementById('engIntroWord').textContent = w[1];
+  document.getElementById('engIntroJa').textContent = w[2];
+  speakEngWord(w[1], false);
+}
+function speakEngCurrentIntro(slow) {
+  const w = engIntroList[engIntroIdx];
+  if (w) speakEngWord(w[1], slow);
+}
+function nextEngIntro() {
+  if (engIntroIdx + 1 < engIntroList.length) { engIntroIdx++; renderEngIntro(); }
+  else beginEngQuiz();
+}
+
+function beginEngQuiz() {
+  document.getElementById('engLobby').classList.add('hidden');
+  document.getElementById('engIntro').classList.add('hidden');
+  document.getElementById('engResult').classList.add('hidden');
+  document.getElementById('engPlay').classList.remove('hidden');
+  renderEngQuestion();
+}
+
+function recordEngOutcome(wordId, ok) {
+  if (isParentMode) return;
+  const state = getEngState();
+  const cur = state[wordId] || { flowIdx: 0, srsIdx: 0, nextReview: todayKey };
+  if (ok) {
+    if (!engForceStep) {
+      cur.flowIdx = Math.min(ENG_STEP_FLOW.length, (cur.flowIdx || 0) + 1);
+      const days = ENG_SRS_DAYS[Math.min(ENG_SRS_DAYS.length - 1, cur.srsIdx || 0)];
+      cur.srsIdx = Math.min(ENG_SRS_DAYS.length - 1, (cur.srsIdx || 0) + 1);
+      cur.nextReview = addDaysToKey(todayKey, days);
+    } else {
+      const fPos = ENG_STEP_FLOW.indexOf(engForceStep);
+      if (fPos >= 0 && (cur.flowIdx || 0) <= fPos) cur.flowIdx = fPos + 1;
+      if (!cur.nextReview) cur.nextReview = addDaysToKey(todayKey, 1);
+    }
+  } else {
+    cur.srsIdx = 0;
+    cur.nextReview = addDaysToKey(todayKey, 1);
+  }
+  state[wordId] = cur;
+  saveEngState(state);
+}
+
+function renderEngQuestion() {
+  stopEngAll();
+  if (engQIdx >= engQueue.length) { finishEngSession(true); return; }
+  const item = engQueue[engQIdx];
+  const w = item.w, step = item.step;
+  engAnswered = false; engTypeBuf = ''; engActiveTyping = (step === 4 || step === 5); engTiles = [];
+
+  document.getElementById('engPlayStep').textContent = ENG_STEP_LABELS[step];
+  document.getElementById('engPlayProg').textContent = `${engQIdx + 1} / ${engQueue.length}`;
+  const fb = document.getElementById('engFb');
+  fb.classList.add('hidden'); fb.classList.remove('ok', 'ng');
+
+  if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur();
+  const body = document.getElementById('engStageBody');
+
+  if (step === 1 || step === 2) {
+    const dists = shuffleArr(ENG_WORDS.filter(x => x[0] !== w[0])).slice(0, 3);
+    const choices = shuffleArr([w, ...dists]);
+    const headerHtml = step === 1
+      ? `<div class="eng-card"><div style="font-size:16px;font-weight:900;color:var(--navy);margin-bottom:8px;">👂 えいごを きいて、えを えらぼう！</div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><button class="btn btn-primary btn-lg" onclick="speakEngWord('${w[1]}',false)">🔊 もういちど きく</button><button class="btn btn-outline" onclick="speakEngWord('${w[1]}',true)">🐢 ゆっくり</button></div></div>`
+      : `<div class="eng-card"><div style="font-size:14px;font-weight:800;color:var(--muted);">📖 この えいごは どれかな？</div><div class="eng-word-big">${w[1]}</div><button class="btn btn-outline" style="font-size:12.5px;" onclick="speakEngWord('${w[1]}',false)">🔊 ヒントで きく</button></div>`;
+    body.innerHTML = headerHtml + `<div class="eng-pic-grid" id="engPicGrid">${choices.map((c, i) => `<button type="button" class="eng-pic-btn" data-id="${c[0]}" onclick="answerEngPic('${c[0]}',${i})"><img src="${getEngPicUrl(c)}" alt=""></button>`).join('')}</div>`;
+    if (step === 1) speakEngWord(w[1], false);
+  } else if (step === 3) {
+    // まねて言ってみよう：お手本を聞く → 録音 → 自分の声を聞いて次へ！
+    body.innerHTML = `
+      <div class="eng-card">
+        <div style="font-size:16px;font-weight:900;color:var(--navy);">🎤 まねて いって、じぶんの こえを きいてみよう！</div>
+        <img class="eng-pic-main" src="${getEngPicUrl(w)}" alt="">
+        <div class="eng-word-big" style="font-size:34px;margin:4px 0;">${w[1]}</div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;">
+          <button class="btn btn-primary" onclick="speakEngWord('${w[1]}',false)">🔊 おてほんを きく</button>
+          <button class="btn btn-outline" onclick="speakEngWord('${w[1]}',true)">🐢 ゆっくり</button>
+        </div>
+        <div class="rec-panel" style="margin:8px auto;">
+          <div id="engRecStatus" class="rec-status">① ろくおん して まねしよう！</div>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn btn-rose btn-lg" id="btnEngRecStart" onclick="startEngRec()">🔴 ろくおん スタート</button>
+            <button class="btn btn-outline btn-lg hidden" id="btnEngRecStop" onclick="stopEngRecAndReady()">⏹ とめる</button>
+            <button class="btn btn-amber btn-lg hidden" id="btnEngRecPlay" onclick="playEngSelfVoice()">▶ じぶんの こえを きく</button>
+          </div>
+          <audio id="engRecAudio" class="rec-audio hidden" playsinline></audio>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn btn-emerald btn-lg hidden" id="btnEngSpeakNext" onclick="completeEngSpeak()">⭕ じょうずに いえた！ つぎへ ➡</button>
+          <button class="btn btn-outline" style="font-size:12.5px;" onclick="completeEngSpeak()">⏭ ろくおん なしで つぎへ</button>
+        </div>
+      </div>
+    `;
+    speakEngWord(w[1], false);
+  } else if (step === 4 || step === 5) {
+    const clean = getEngCleanWord(w[1]);
+    if (step === 4) {
+      let shuf = shuffleArr(clean.split(''));
+      if (shuf.join('') === clean && clean.length > 1) shuf = shuf.slice(1).concat(shuf[0]);
+      engTiles = shuf.map((ch, idx) => ({ ch, idx, used: false }));
+    }
+    const hintTitle = step === 4
+      ? '🔤 つかう もじカードを みて、キーボードで うとう！（カードをタップしてもOK）'
+      : '⌨ カードなしで キーボードから えいごを うってみよう！';
+    body.innerHTML = `
+      <div class="eng-card" style="padding:16px;">
+        <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;">
+          <img class="eng-pic-main" style="width:130px;height:130px;margin:0;" src="${getEngPicUrl(w)}" alt="">
+          <div style="text-align:left;">
+            <div style="font-size:13.5px;font-weight:800;color:var(--muted);">${hintTitle}</div>
+            <div style="font-size:19px;font-weight:900;color:#0369A1;margin:5px 0;">${w[2]}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary" style="padding:6px 12px;font-size:13px;" onclick="speakEngWord('${w[1]}',false)">🔊 きく</button>
+              <button class="btn btn-outline" style="padding:6px 12px;font-size:13px;" onclick="engTypeHint()">💡 1もじ ヒント</button>
+            </div>
+          </div>
+        </div>
+        <div class="eng-slots" id="engSlots"></div>
+        ${step === 4 ? '<div class="eng-tile-pool" id="engTilePool"></div>' : '<div style="font-size:13px;font-weight:800;color:var(--muted);margin-top:6px;">⌨ キーボードで そのまま アルファベットを うってね</div>'}
+      </div>
+    `;
+    renderEngTypeSlots();
+    if (step === 4) renderEngTiles();
+    speakEngWord(w[1], false);
+  }
+}
+
+function answerEngPic(pickedId, btnIdx) {
+  if (engAnswered) return;
+  engAnswered = true;
+  const item = engQueue[engQIdx], w = item.w;
+  const isOk = (pickedId === w[0]);
+  document.querySelectorAll('#engPicGrid .eng-pic-btn').forEach((b, i) => {
+    b.disabled = true;
+    if (b.dataset.id === w[0]) b.classList.add('is-ok');
+    else if (i === btnIdx && !isOk) b.classList.add('is-ng');
+  });
+  playTone(isOk);
+  if (isOk) { engSessOk++; speakEngWord(w[1], false); }
+  recordEngOutcome(w[0], isOk);
+  const fb = document.getElementById('engFb');
+  fb.classList.remove('hidden', 'ok', 'ng');
+  fb.classList.add(isOk ? 'ok' : 'ng');
+  fb.textContent = isOk ? `⭕ せいかい！ ${w[1]}（${w[2]}）` : `❌ おしい！ ${w[1]} は「${w[2]}」だよ`;
+  engNextTimerId = setTimeout(() => { engQIdx++; renderEngQuestion(); }, isOk ? 1100 : 1650);
+}
+
+async function startEngRec() {
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch(e) {}
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+    document.getElementById('engRecStatus').textContent = '⚠️ マイクが つかえないよ。「つぎへ」で すすんでね';
+    document.getElementById('btnEngSpeakNext').classList.remove('hidden');
+    return;
+  }
+  try {
+    engRecStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    engRecChunks = [];
+    const mime = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+    engRec = mime ? new MediaRecorder(engRecStream, { mimeType: mime }) : new MediaRecorder(engRecStream);
+    engRec.ondataavailable = e => { if (e.data && e.data.size > 0) engRecChunks.push(e.data); };
+    engRec.onstop = () => {
+      if (engRecUrl) URL.revokeObjectURL(engRecUrl);
+      const blob = new Blob(engRecChunks, { type: engRec.mimeType || 'audio/mp4' });
+      engRecUrl = URL.createObjectURL(blob);
+      const au = document.getElementById('engRecAudio');
+      if (au) { au.src = engRecUrl; }
+      const pBtn = document.getElementById('btnEngRecPlay');
+      if (pBtn) pBtn.classList.remove('hidden');
+      const st = document.getElementById('engRecStatus');
+      if (st) st.textContent = '② じぶんの こえを きいてみよう！ きいたら つぎへ すすめるよ';
+      if (engRecStream) { engRecStream.getTracks().forEach(t => t.stop()); engRecStream = null; }
+    };
+    engRec.start();
+    document.getElementById('engRecStatus').textContent = '🔴 ろくおんちゅう！ まねして いってみよう…';
+    document.getElementById('btnEngRecStart').classList.add('hidden');
+    document.getElementById('btnEngRecStop').classList.remove('hidden');
+    document.getElementById('btnEngRecPlay').classList.add('hidden');
+  } catch(e) {
+    document.getElementById('engRecStatus').textContent = '⚠️ マイクの きょかが ないよ。「つぎへ」で すすんでね';
+    document.getElementById('btnEngSpeakNext').classList.remove('hidden');
+  }
+}
+
+function stopEngRecAndReady() {
+  stopEngRecording(false);
+  document.getElementById('btnEngRecStop').classList.add('hidden');
+  document.getElementById('btnEngRecStart').classList.remove('hidden');
+  document.getElementById('btnEngRecStart').textContent = '🔴 もう1回 ろくおん';
+}
+
+function playEngSelfVoice() {
+  const au = document.getElementById('engRecAudio');
+  if (!au || !engRecUrl) return;
+  au.currentTime = 0;
+  au.onended = () => {
+    const st = document.getElementById('engRecStatus');
+    if (st) st.textContent = '✨ じぶんの こえを きけたね！ つぎへ すすもう！';
+    const nxt = document.getElementById('btnEngSpeakNext');
+    if (nxt) nxt.classList.remove('hidden');
+  };
+  au.play().catch(() => {});
+  const nxt = document.getElementById('btnEngSpeakNext');
+  if (nxt) nxt.classList.remove('hidden');
+}
+
+function completeEngSpeak() {
+  if (engAnswered) return;
+  engAnswered = true;
+  const w = engQueue[engQIdx].w;
+  engSessOk++;
+  playTone(true);
+  recordEngOutcome(w[0], true);
+  engQIdx++;
+  renderEngQuestion();
+}
+
+function getEngCleanWord(word) { return word.toLowerCase().replace(/[^a-z]/g, ''); }
+
+function renderEngTypeSlots() {
+  const w = engQueue[engQIdx].w;
+  const full = w[1].toLowerCase();
+  let letterPos = 0;
+  const html = full.split('').map(ch => {
+    if (ch === ' ') return `<span class="eng-slot sp"></span>`;
+    const typed = engTypeBuf[letterPos] || '';
+    const isCur = (letterPos === engTypeBuf.length);
+    letterPos++;
+    return `<span class="eng-slot${isCur ? ' cur' : ''}">${typed}</span>`;
+  }).join('');
+  document.getElementById('engSlots').innerHTML = html;
+}
+
+function renderEngTiles() {
+  const wrap = document.getElementById('engTilePool');
+  if (!wrap) return;
+  wrap.innerHTML = engTiles.map((t, i) => `<button type="button" class="eng-tile${t.used ? ' used' : ''}" ${t.used ? 'disabled' : ''} onclick="engTapTile(${i})">${t.ch}</button>`).join('');
+}
+
+function engTapTile(tileIdx) {
+  const t = engTiles[tileIdx];
+  if (!t || t.used) return;
+  engTypeKey(t.ch, tileIdx);
+}
+
+function engTypeKey(ch, specificTileIdx=-1) {
+  if (!engActiveTyping || engAnswered) return;
+  const item = engQueue[engQIdx], w = item.w;
+  const target = getEngCleanWord(w[1]);
+  if (engTypeBuf.length >= target.length) return;
+  const expected = target[engTypeBuf.length];
+  if (ch === expected) {
+    engTypeBuf += ch;
+    if (item.step === 4) {
+      const tile = specificTileIdx >= 0 ? engTiles[specificTileIdx] : engTiles.find(t => !t.used && t.ch === ch);
+      if (tile) tile.used = true;
+      renderEngTiles();
+    }
+    playM100Tick();
+    renderEngTypeSlots();
+    if (engTypeBuf === target) {
+      engAnswered = true; engActiveTyping = false;
+      engSessOk++; playTone(true); speakEngWord(w[1], false);
+      recordEngOutcome(w[0], true);
+      const fb = document.getElementById('engFb');
+      fb.classList.remove('hidden', 'ok', 'ng'); fb.classList.add('ok');
+      fb.textContent = `⭕ すごい！ ${w[1]}（${w[2]}）うてたね！`;
+      engNextTimerId = setTimeout(() => { engQIdx++; renderEngQuestion(); }, 1150);
+    }
+  } else {
+    playTone(false);
+  }
+}
+
+function engTypeDel() {
+  if (!engActiveTyping || engAnswered || !engTypeBuf) return;
+  const last = engTypeBuf[engTypeBuf.length - 1];
+  engTypeBuf = engTypeBuf.slice(0, -1);
+  if (engQueue[engQIdx] && engQueue[engQIdx].step === 4) {
+    const usedTile = [...engTiles].reverse().find(t => t.used && t.ch === last);
+    if (usedTile) usedTile.used = false;
+    renderEngTiles();
+  }
+  renderEngTypeSlots();
+}
+
+function engTypeHint() {
+  if (!engActiveTyping || engAnswered) return;
+  const target = getEngCleanWord(engQueue[engQIdx].w[1]);
+  if (engTypeBuf.length < target.length) engTypeKey(target[engTypeBuf.length]);
+}
+
+function finishEngSession(completed) {
+  stopEngAll();
+  document.getElementById('engPlay').classList.add('hidden');
+  document.getElementById('engIntro').classList.add('hidden');
+  document.getElementById('engLobby').classList.add('hidden');
+  const st = countEngStats(getEngState());
+  const res = document.getElementById('engResult');
+  res.classList.remove('hidden');
+  res.innerHTML = `
+    <div style="font-size:22px;font-weight:900;color:var(--navy);">🎉 えいご トレーニング おつかれさま！</div>
+    <div class="score-big">${engSessOk} / ${engSessTotal} もん</div>
+    <div class="lv-badge">🌟 おぼえた ことば：${st.learned} / ${st.total}</div>
+    <p style="font-size:13.5px;color:var(--muted);margin:6px 0 16px;">
+      ${isParentMode ? '🔓 親用モードなので きろく していないよ！' : 'つぎの ふくしゅう日も じどうで セットしたよ！ まいにち ちょっとずつ がんばろう！'}
+    </p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-emerald btn-lg" onclick="renderEngLobby()">🇬🇧 えいごトップへ</button>
+      <button class="btn btn-outline btn-lg" onclick="showHome()">🏠 ホームへ もどる</button>
+    </div>
+  `;
+  if (completed) playVoiceKey('fb_done', 'おつかれさま！よく がんばったね！');
+  updateEngHomeBadge();
+}
+
+function resetEngProgress() {
+  if (!isParentMode) { openPinModal(() => resetEngProgress()); return; }
+  if (!confirm('えいご トレーニングの きろくを ぜんぶ リセット しますか？')) return;
+  saveEngState({});
+  renderEngLobby();
+}
+
+document.addEventListener('keydown', e => {
+  if (!engActiveTyping || engAnswered) return;
+  if (/^[a-zA-Z]$/.test(e.key)) { e.preventDefault(); engTypeKey(e.key.toLowerCase()); }
+  else if (e.key === 'Backspace') { e.preventDefault(); engTypeDel(); }
+});
 
 showHome();
 </script>
