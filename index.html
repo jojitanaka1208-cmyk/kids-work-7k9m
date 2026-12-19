@@ -966,7 +966,7 @@
     <!-- ロビー -->
     <div id="engLobby" style="text-align:center;">
       <div class="kuku-rule-box" style="background:#F0F9FF;border-color:#BAE6FD;color:#075985;">
-        <div>👂 <strong>STEP1 きく</strong> → 🎤 <strong>STEP3 いう</strong> → 📖 <strong>STEP2 よむ</strong> → 🔤 <strong>STEP4 カードでうつ</strong> → ⌨ <strong>STEP5 うつ</strong></div>
+        <div>👂 <strong>STEP1 きく</strong> → 🎤 <strong>STEP2 いう</strong> → 📖 <strong>STEP3 よむ</strong> → 🔤 <strong>STEP4 カードでうつ</strong> → ⌨ <strong>STEP5 うつ</strong></div>
         <div>🌟 <strong>きょうの 25もん</strong>：あたらしい ことば 5ご＋ふくしゅう 20ご を じどうで だすよ！</div>
       </div>
       <div class="eng-step-bars" id="engStepBars"></div>
@@ -975,8 +975,8 @@
       </div>
       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;">
         <button class="btn btn-outline" style="font-size:12.5px;" onclick="startEngStepMode(1)">👂 STEP1 きく</button>
-        <button class="btn btn-outline" style="font-size:12.5px;" onclick="startEngStepMode(3)">🎤 STEP3 いう</button>
-        <button class="btn btn-outline" style="font-size:12.5px;" onclick="startEngStepMode(2)">📖 STEP2 よむ</button>
+        <button class="btn btn-outline" style="font-size:12.5px;" onclick="startEngStepMode(2)">🎤 STEP2 いう</button>
+        <button class="btn btn-outline" style="font-size:12.5px;" onclick="startEngStepMode(3)">📖 STEP3 よむ</button>
         <button class="btn btn-outline" style="font-size:12.5px;" onclick="startEngStepMode(4)">🔤 STEP4 カードでうつ</button>
         <button class="btn btn-outline" style="font-size:12.5px;" onclick="startEngStepMode(5)">⌨ STEP5 うつ</button>
       </div>
@@ -3541,14 +3541,14 @@ function resetKanjiProgress() {
   renderKanjiLobby();
 }
 
-// === えいご トレーニング（68語・5ステップ・5歳優先：きく→まねていう→よむ→カードでうつ→うつ＋SRS） ===
+// === えいご トレーニング（68語・5ステップ：1きく→2まねていう→3よむ→4カードでうつ→5うつ＋SRS） ===
 const ENG_STORE_KEY = 'ojuken_eng_state';
 const ENG_SRS_DAYS = [1, 3, 7, 14, 30];
-const ENG_STEP_FLOW = [1, 3, 2, 4, 5]; // 5歳向け：聞く→まねて言う→読む→カードで打つ→カードなしで打つ
+const ENG_STEP_FLOW = [1, 2, 3, 4, 5]; // 1:聞く → 2:まねて言う → 3:読む → 4:カードで打つ → 5:カードなしで打つ
 const ENG_STEP_LABELS = {
   1: 'STEP 1：👂 きく（えを えらぼう）',
-  3: 'STEP 3：🎤 まねて いう（ろくおん）',
-  2: 'STEP 2：📖 よむ（えを えらぼう）',
+  2: 'STEP 2：🎤 まねて いう（ろくおん）',
+  3: 'STEP 3：📖 よむ（えを えらぼう）',
   4: 'STEP 4：🔤 カードを みて タイピング',
   5: 'STEP 5：⌨ カードなしで タイピング'
 };
@@ -3748,18 +3748,18 @@ function stopEngRecording(silent=false) {
 }
 
 function countEngStats(state) {
-  let s1=0, s3=0, s2=0, s4=0, s5=0, learned=0;
+  let s1=0, s2=0, s3=0, s4=0, s5=0, learned=0;
   ENG_WORDS.forEach(w => {
     const rec = state[w[0]];
     if (!rec) return;
     const lv = rec.flowIdx || 0;
     if (lv >= 1) { s1++; learned++; }
-    if (lv >= 2) s3++;
-    if (lv >= 3) s2++;
+    if (lv >= 2) s2++;
+    if (lv >= 3) s3++;
     if (lv >= 4) s4++;
     if (lv >= 5) s5++;
   });
-  return { s1, s3, s2, s4, s5, learned, total: ENG_WORDS.length };
+  return { s1, s2, s3, s4, s5, learned, total: ENG_WORDS.length };
 }
 
 function updateEngHomeBadge() {
@@ -3798,8 +3798,8 @@ function renderEngLobby() {
 
   const bars = [
     { icon:'👂', name:'STEP1 きく', val:st.s1, col:'#0284C7' },
-    { icon:'🎤', name:'STEP3 いう', val:st.s3, col:'#E11D48' },
-    { icon:'📖', name:'STEP2 よむ', val:st.s2, col:'#7C3AED' },
+    { icon:'🎤', name:'STEP2 いう', val:st.s2, col:'#E11D48' },
+    { icon:'📖', name:'STEP3 よむ', val:st.s3, col:'#7C3AED' },
     { icon:'🔤', name:'STEP4 カード', val:st.s4, col:'#D97706' },
     { icon:'⌨', name:'STEP5 うつ', val:st.s5, col:'#059669' },
   ];
@@ -3921,7 +3921,7 @@ function renderEngQuestion() {
   if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur();
   const body = document.getElementById('engStageBody');
 
-  if (step === 1 || step === 2) {
+  if (step === 1 || step === 3) {
     const dists = shuffleArr(ENG_WORDS.filter(x => x[0] !== w[0])).slice(0, 3);
     const choices = shuffleArr([w, ...dists]);
     const headerHtml = step === 1
@@ -3929,7 +3929,7 @@ function renderEngQuestion() {
       : `<div class="eng-card"><div style="font-size:14px;font-weight:800;color:var(--muted);">📖 この えいごは どれかな？</div><div class="eng-word-big">${w[1]}</div><button class="btn btn-outline" style="font-size:12.5px;" onclick="speakEngWord('${w[1]}',false)">🔊 ヒントで きく</button></div>`;
     body.innerHTML = headerHtml + `<div class="eng-pic-grid" id="engPicGrid">${choices.map((c, i) => `<button type="button" class="eng-pic-btn" data-id="${c[0]}" onclick="answerEngPic('${c[0]}',${i})"><img src="${getEngPicUrl(c)}" alt=""></button>`).join('')}</div>`;
     if (step === 1) speakEngWord(w[1], false);
-  } else if (step === 3) {
+  } else if (step === 2) {
     // まねて言ってみよう：お手本を聞く → 録音 → 自分の声を聞いて次へ！
     body.innerHTML = `
       <div class="eng-card">
