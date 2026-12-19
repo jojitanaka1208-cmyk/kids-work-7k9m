@@ -316,10 +316,9 @@
   .kuku-choice-btn {
     background: #fff; border: 3px solid #CBD5E1; border-radius: 18px;
     padding: 20px 10px; font-size: 36px; font-weight: 900; color: var(--navy);
-    cursor: pointer; transition: transform 0.08s, border-color 0.12s, background 0.12s;
+    cursor: pointer; transition: transform 0.08s; outline: none;
     font-variant-numeric: tabular-nums; box-shadow: 0 3px 0 #CBD5E1;
   }
-  .kuku-choice-btn:hover:not(:disabled) { border-color: var(--blue); background: #EFF6FF; }
   .kuku-choice-btn:active:not(:disabled) { transform: scale(0.97); }
   .kuku-choice-btn:disabled { cursor: default; }
   .kuku-choice-btn.is-ok {
@@ -2012,6 +2011,9 @@ function nextKukuQuestion() {
     leftCnt === 1 ? `この もんだい：${stars}（つぎで クリア！）` : `この もんだい：${stars}（あと ${leftCnt}回で クリア）`;
   document.getElementById('kukuEq').textContent = `${kukuCurrent.a} × ${kukuCurrent.b} ＝ ？`;
 
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
   const choices = makeKukuChoices(kukuCurrent.a, kukuCurrent.b);
   const wrap = document.getElementById('kukuChoices');
   wrap.innerHTML = '';
